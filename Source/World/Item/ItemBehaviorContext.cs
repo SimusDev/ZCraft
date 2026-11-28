@@ -11,11 +11,16 @@ public class ItemBehaviorContext
     public NetworkId NetworkId => _networkId;
     public NetworkRegion Network => _network;
 
+    public Godot.Node EntityRoot => _itemHolder.EntityRoot;
+    
+    public bool IsServer => NetworkManager.IsServer; 
+
     private ItemHolderComponent _itemHolder;
     private ItemStack _itemStack;
     private Level _level;
     private NetworkId _networkId;
     private NetworkRegion _network;
+
 
     public ItemBehaviorContext(ItemHolderComponent itemHolder, ItemStack itemStack, Level level, NetworkId networkId, NetworkRegion network)
     {

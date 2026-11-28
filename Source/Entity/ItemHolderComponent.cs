@@ -10,17 +10,24 @@ using ZCraft.Source.World.Item;
 namespace ZCraft.Source.Entity;
 
 [GlobalClass]
-public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILevelObject
+public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILevelObject, ITickable, IFixedTickable
 {
+    [Export] public Node EntityRoot;
+    
+    public event Action<ItemStack> ItemStackChanged;
+
     [Export] private string _initialItemName;
 
     private ItemStack _itemStackRef = null;
-
     private NetworkRegion _net;
-    private NetworkId _systemNetworkId;
     private List<IItemBehaviorSystem> _behaviorSystems = new();
+    private List<ItemBehaviorContext> _behaviorSystemsContext = new();
+    private Level _level;
 
-    private ItemBehaviorContext _behaviorContext = null;
+    private enum PacketHeader
+    {
+        ReceiveState
+    }
 
     public override void _Ready()
     {
@@ -35,70 +42,173 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
         }
     }
 
-    public void ServerReady()
+    #nullable enable
+    public void SetItemStack(ItemStack? stack)
     {
-        _systemNetworkId = new();
-        Item item = Registry.Items.GetByName(_initialItemName);
-        ItemStack itemStack = new ItemStack(item);
-        _itemStackRef = itemStack;
-        SetProcessInput(false);
-    }
-
-    public void ClientReady()
-    {
-        Item item = _itemStackRef.ResolveItem();
-
-        if (item.Behaviors == null)
+        if (!NetworkManager.IsServer)
             return;
-        
-        foreach(ItemBehavior behavior in item.Behaviors)
+
+        if (!IsNodeReady())
         {
-            IItemBehaviorSystem system = behavior.Build();
-            if (system == null)
-                continue;
-            
+            _itemStackRef = stack;
+            return;
+        }
+        
+        if (_itemStackRef == stack)
+            return;
 
+        _itemStackRef = stack;
+        
+        TryCleanUpSystems();
 
+        if (_itemStackRef != null)
+        {
+            Item item =_itemStackRef.ResolveItem();
+            if (item.Behaviors != null)
+            {
+                foreach(ItemBehavior behavior in item.Behaviors)
+                {
+                    IItemBehaviorSystem system = behavior.Build();
+                    if (system != null)
+                    {
+                        ItemBehaviorContext context = new(this, _itemStackRef, _level, new(), _net);
+                        _behaviorSystems.Add(system);
+                        _behaviorSystemsContext.Add(context);
+                        system.OnReady(context);
+                    }
+                }
+            }
         }
 
-        SetProcessInput(IsMultiplayerAuthority());
+        ItemStackChanged?.Invoke(_itemStackRef);
+
+        BytePacker packer = BytePackerPool.Rent();
+        packer.WriteByte((byte)PacketHeader.ReceiveState);
+        SerializeFullState(packer);
+        _net.ServerBroadcast(this, packer);
     }
 
-    public void SetItemStack()
-    {
-        
-    }
+    #nullable disable
 
-    public void SerializeFullState(BytePacker packer)
+    #nullable enable
+    private void SetItemStackClient(ItemStack? stack)
     {
-        ItemStack.NetworkSerialize(_itemStackRef, packer);
-    }
+        if (_itemStackRef == stack)
+            return;
 
-    public void DeserializeFullState(BytePacker packer)
-    {
-        _itemStackRef = ItemStack.NetworkDeserialize(packer);
-    }
 
-    public void CleanUpBehaviors()
+        ItemStackChanged?.Invoke(_itemStackRef);
+    }
+    #nullable disable
+
+
+
+    private void TryCleanUpSystems()
     {
-        foreach(IItemBehaviorSystem system in _behaviorSystems)
+        for(int i = 0; i < _behaviorSystems.Count; i++)
         {
-            system.OnDestroy(_behaviorContext);
+            _behaviorSystems[i].OnDestroy(_behaviorSystemsContext[i]);
         }
 
         _behaviorSystems.Clear();
+        _behaviorSystemsContext.Clear();
+    }
 
-        _behaviorContext = null;
+    private void ServerReady()
+    {
+        SetProcessInput(false);
+
+        Item item = Registry.Items.GetByName(_initialItemName);
+        ItemStack itemStack = new ItemStack(item);
+        SetItemStack(itemStack);
+    }
+
+    private void ClientReady()
+    {
+        SetProcessInput(IsMultiplayerAuthority());
+    }
+
+    private void SerializeFullState(BytePacker packer)
+    {
+        ItemStack.NetworkSerialize(_itemStackRef, packer);
+        packer.WriteVarInt(_behaviorSystemsContext.Count);
+
+        for (int i = 0; i < _behaviorSystemsContext.Count; i++)
+        {
+            packer.WriteNetworkId(_behaviorSystemsContext[i].NetworkId);
+        }
+    }
+
+    private void DeserializeFullState(BytePacker packer)
+    {
+        _itemStackRef = ItemStack.NetworkDeserialize(packer);
+        
+        int systemCount = packer.ReadVarInt();
+
+        TryCleanUpSystems();
+        
+        if (_itemStackRef != null)
+        {
+            Item item =_itemStackRef.ResolveItem();
+
+            if (item.Behaviors != null)
+            {
+                foreach(ItemBehavior behavior in item.Behaviors)
+                {
+                    IItemBehaviorSystem system = behavior.Build();
+                    if (system != null)
+                    {
+                        NetworkId netId = packer.ReadNetworkId();
+                        ItemBehaviorContext context = new(this, _itemStackRef, _level, netId, _net);
+                        _behaviorSystems.Add(system);
+                        _behaviorSystemsContext.Add(context);
+                        system.OnReady(context);
+                    }
+                }
+            }
+        }
+    }
+
+    public override void _EnterTree()
+    {
+        Ticker.Registry.Add(this);
+        Ticker.FixedRegistry.Add(this);
+    }
+
+    public override void _ExitTree()
+    {
+        Ticker.Registry.Remove(this);
+        Ticker.FixedRegistry.Remove(this);
     }
 
     public override void _Input(InputEvent @event)
     {
-        
+        for (int i = 0; i < _behaviorSystems.Count; i++)
+        {
+            _behaviorSystems[i].OnInput(_behaviorSystemsContext[i], @event);
+        }
+    }
+
+    public void OnTick(double delta)
+    {
+        for (int i = 0; i < _behaviorSystems.Count; i++)
+        {
+            _behaviorSystems[i].OnTick(_behaviorSystemsContext[i], delta);
+        }
+    }
+
+    public void OnFixedTick(double delta)
+    {
+        for (int i = 0; i < _behaviorSystems.Count; i++)
+        {
+            _behaviorSystems[i].OnFixedTick(_behaviorSystemsContext[i], delta);
+        }
     }
 
     public void LevelObjectCreate(Level level, NetworkId id, NetworkRegion network)
     {
         _net = network;
+        _level = level;
         NetworkReplicator.AddObject(this, id);
     }
 
@@ -106,11 +216,20 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     {
         _net = null;
         _itemStackRef = null;
+        TryCleanUpSystems();
         NetworkReplicator.RemoveObject(this);
     }
 
     public void OnNetworkMessage(int fromPeer, BytePacker packer)
     {
+        PacketHeader packet = (PacketHeader)packer.ReadByte();
+        switch(packet)
+        {
+            case PacketHeader.ReceiveState:
+                DeserializeFullState(packer);
+                SetItemStackClient(_itemStackRef);
+                break;
+        }
     }
 
     public void SnapshotLoad(TagCompound tagCompound)
@@ -120,13 +239,11 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
 
     public void SnapshotNetworkRead(BytePacker packer)
     {
-        _systemNetworkId = packer.ReadNetworkId();
         DeserializeFullState(packer);
     }
 
     public void SnapshotNetworkWrite(BytePacker packer)
     {
-        packer.WriteNetworkId(_systemNetworkId);
         SerializeFullState(packer);
     }
 
@@ -134,4 +251,6 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     {
         
     }
+
+
 }

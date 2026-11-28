@@ -267,6 +267,9 @@ public partial class Level : Node3D, INetworkReplicationObject
 
 	private void SerializeUniqueRootDeletionAndSend(LevelUniqueTree tree, List<int> peers)
 	{
+		if (!NetworkManager.IsServer)
+			return;
+		
 		BytePacker bytePacker = BytePackerPool.Rent();
 		bytePacker.WriteByte((byte)PacketHeader.ObjectRemove);
 		bytePacker.WriteULong(tree.RootUniqueId);

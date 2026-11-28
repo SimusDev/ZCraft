@@ -7,7 +7,7 @@ public interface IItemBehaviorSystem
     void OnReady(ItemBehaviorContext context);
     void OnDestroy(ItemBehaviorContext context);
     void OnInput(ItemBehaviorContext context, InputEvent @event);
-    void Tick(ItemBehaviorContext context, double delta);
-    void FixedTick(ItemBehaviorContext context, double delta);
+    void OnTick(ItemBehaviorContext context, double delta);
+    void OnFixedTick(ItemBehaviorContext context, double delta);
 
 }

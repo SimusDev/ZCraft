@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://urrwcrik6puf" path="res://Content/Base/Base.cs" id="1_js1jv"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_m38xx"]
+[ext_resource type="Resource" uid="uid://dlhcr6spwx0yl" path="res://Content/Base/Items/Axe.tres" id="2_m38xx"]
 
 [resource]
 script = ExtResource("1_js1jv")
+AutoloadItems = Array[ExtResource("1_m38xx")]([ExtResource("2_m38xx")])
 metadata/_custom_type_script = "uid://rtx0kpibtp4k"

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://dlhcr6spwx0yl"]
+
+[ext_resource type="Resource" uid="uid://dylleb8g6dhe0" path="res://Content/Base/Items/Behaivor/MeleeWeaponBehavior.tres" id="1_3f053"]
+[ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_tq8iq"]
+
+[resource]
+script = ExtResource("1_tq8iq")
+Behaviors = Array[Object]([ExtResource("1_3f053")])
+Components = null
+ClientComponents = null
+metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

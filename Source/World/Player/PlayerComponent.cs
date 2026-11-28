@@ -61,6 +61,7 @@ public partial class PlayerComponent : Node, ILevelObject, INetworkReplicationOb
 
 	public void LevelObjectDestroy(Level level)
     {
+        Level = null;
         NetworkReplicator.RemoveObject(this);
     }
 
@@ -96,7 +97,7 @@ public partial class PlayerComponent : Node, ILevelObject, INetworkReplicationOb
         switch(packet)
         {
             case PacketType.Test:
-                new Explosion().SetStrength(5).Explode(Level, new Vector3(30, 0, 0));
+                new Explosion().SetStrength(1).Explode(Level, new Vector3(30, 0, 0));
                 break;
         }
     }

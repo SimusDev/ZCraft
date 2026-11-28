@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Godot;
 using ZCraft.Source.Networking;
 
 namespace ZCraft.Source.Serialization;
@@ -337,7 +338,9 @@ public sealed class BytePacker : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public NetworkId ReadNetworkId()
 	{
-		return new NetworkId((NetworkId.TypeEnum)ReadByte(), ReadULong());
+		var type = (NetworkId.TypeEnum)ReadByte();
+		var id = ReadULong();
+		return new NetworkId(type, id);
 	}
 
 

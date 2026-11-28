@@ -13,15 +13,35 @@ public sealed class ItemStack
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Item ResolveItem() => Registry.Items.GetById(_itemId);
 
+    private TagCompound _tags = null;
+    
+    public TagCompound GetTags()
+    {
+        if (_tags == null)
+            _tags = new();
+        
+        return _tags;
+    }
+
     public ItemStack(Item item)
     {
         _itemId = Registry.Items.GetId(item);
+        
+        foreach(ItemComponent component in item.Components)
+        {
+            component.OnCreate(this);
+        }
     }
 
     public ItemStack(string itemId)
     {
         Item item = Registry.Items.GetByName(itemId);
         _itemId = Registry.Items.GetId(item);
+
+        foreach(ItemComponent component in item.Components)
+        {
+            component.OnCreate(this);
+        }
     }
 
     public static DroppedItem Drop(ItemStack item, Level level)
@@ -57,11 +77,13 @@ public sealed class ItemStack
         Item item = itemStack.ResolveItem();
         item.Serialize(packer);
 
+        packer.WriteBool(itemStack._tags == null);
+        if (itemStack._tags != null)
+            itemStack._tags.Serialize(packer);
+
         if (item.Components == null)
             return;
         
-        packer.WriteVarInt(itemStack._itemId);
-
         for (int i = 0; i < item.Components.Count; i++)
         {
             item.Components[i].NetworkSerialize(itemStack, packer);
@@ -74,11 +96,18 @@ public sealed class ItemStack
     public static ItemStack? NetworkDeserialize(BytePacker packer)
     {
         bool isNull = packer.ReadBool();
-        if (isNull)
+        if (isNull == true)
             return null;
         
         Item item = Item.Deserialize(packer);
         ItemStack itemStack = new ItemStack(item);
+
+        bool hasTags = packer.ReadBool();
+        if (hasTags)
+        {
+            itemStack._tags = new();
+            itemStack._tags.Deserialize(packer);
+        }
 
         if (item.Components == null)
             return itemStack;

@@ -7,7 +7,7 @@ public readonly struct NetworkId : IEquatable<NetworkId>
 {
     public enum TypeEnum : byte
     {
-        Unique,
+        Unique = 0,
         ULong,
         StringHash,
         NodePathHash,
@@ -53,4 +53,9 @@ public readonly struct NetworkId : IEquatable<NetworkId>
     public override int GetHashCode() => Value.GetHashCode();
     public static bool operator ==(NetworkId a, NetworkId b) => a.Equals(b);
     public static bool operator !=(NetworkId a, NetworkId b) => !a.Equals(b);
+
+    public override string ToString()
+    {
+        return $"NetworkId: {Type}:{Value}";
+    }
 }
