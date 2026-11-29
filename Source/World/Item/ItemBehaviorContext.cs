@@ -5,7 +5,7 @@ namespace ZCraft.Source.World.Item;
 
 public class ItemBehaviorContext
 {
-    public ItemHolderComponent ItemHolder => _itemHolder;
+    public ItemHolderComponent ItemHolder => _itemHolder; // 🙌
     public ItemStack ItemStack => _itemStack;
     public Level Level => _level;
     public NetworkId NetworkId => _networkId;

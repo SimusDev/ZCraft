@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="Content" format=3 uid="uid://t3vqlim1pmxy"]
+[gd_resource type="Resource" format=3 uid="uid://t3vqlim1pmxy"]
 
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_pfasc"]
-[ext_resource type="Script" uid="uid://rtx0kpibtp4k" path="res://Source/Content/Content.cs" id="2_kefno"]
+[ext_resource type="Script" uid="uid://dqnpffq16v7bc" path="res://Content/Military/Military.cs" id="2_pfasc"]
 
 [resource]
-script = ExtResource("2_kefno")
+script = ExtResource("2_pfasc")
 metadata/_custom_type_script = "uid://rtx0kpibtp4k"

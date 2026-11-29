@@ -30,7 +30,7 @@ metadata/_custom_type_script = "uid://dbrf7tttx37yo"
 [node name="ItemHolderComponent" type="Node" parent="." unique_id=2031150319 node_paths=PackedStringArray("EntityRoot")]
 script = ExtResource("4_uvg65")
 EntityRoot = NodePath("..")
-_initialItemName = "Axe"
+_initialItemName = "Military:Ak47"
 metadata/_custom_type_script = "uid://dtku1a2lphk6q"
 
 [node name="Head" type="Node3D" parent="." unique_id=1602118586 node_paths=PackedStringArray("_body", "_camera")]
