@@ -9,7 +9,7 @@ public partial class VashCommand : Resource
     [Export] public string Description;
     [Export] public Script ExecutionScript;
 
-    public void Execute(string[] args)
+    public void Execute(string[] argv, int argc)
     {
         if (ExecutionScript == null)
         {
@@ -36,6 +36,6 @@ public partial class VashCommand : Resource
             return;
         }
 
-        exec.OnExecuted(new VashCommandContext(this, args));
+        exec.OnExecuted(new VashCommandContext(this, argv, argc));
     }
 }
