@@ -10,9 +10,9 @@ namespace ZCraft.Source.World.Item;
 [GlobalClass]
 public sealed partial class Item : Resource
 {
-    [Export] public Godot.Collections.Array<ItemBehavior> Behaviors = null;
-    [Export] public Godot.Collections.Array<ItemComponent> Components = null;
-    [Export] public Godot.Collections.Array<ClientItemComponent> ClientComponents = null;
+    [Export] public Godot.Collections.Array<ItemBehavior> Behaviors = new();
+    [Export] public Godot.Collections.Array<ItemComponent> Components = new();
+    [Export] public Godot.Collections.Array<ClientItemComponent> ClientComponents = new();
 
     private Dictionary<Type, object> _componentsCache = null;
     private Dictionary<Type, object> _clientComponentsCache = null;
