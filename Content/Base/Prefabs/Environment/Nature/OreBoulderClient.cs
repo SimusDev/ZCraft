@@ -26,17 +26,17 @@ public partial class OreBoulderClient : StaticBody3D, ILevelObject
         _mineable.ClientImpact -= OnClientImpact;
     }
 
-    private void OnClientImpact(DamageContext context)
+    private void OnClientImpact(Vector3 collisionPoint)
     {
         Particles.Impacts.SurfaceImpactVfx vfx = _particles.Instantiate<Particles.Impacts.SurfaceImpactVfx>();
         GetParent().AddChild(vfx);
-        vfx.GlobalPosition = context.CollisionPoint;
+        vfx.GlobalPosition = collisionPoint;
 
         AudioStreamPlayer3DAutoFree audioPlayer = new();
         audioPlayer.MaxDistance = 20;
         audioPlayer.Stream = _audio.PickRandom();
         GetParent().AddChild(audioPlayer);
-        audioPlayer.GlobalPosition = context.CollisionPoint;
+        audioPlayer.GlobalPosition = collisionPoint;
         audioPlayer.Play();
     }
 

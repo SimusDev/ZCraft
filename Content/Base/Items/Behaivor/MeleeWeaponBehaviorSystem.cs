@@ -130,7 +130,6 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
             BytePackerPool.Return(packer);
         }
 
-
         _cooldown = _behavior.AttackCooldownSeconds;
     }
 

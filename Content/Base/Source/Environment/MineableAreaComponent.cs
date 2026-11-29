@@ -13,14 +13,21 @@ using ZCraft.Source.World.Item;
 namespace ZCraft.Content.Base.Source.Environment;
 
 [GlobalClass]
-public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObject
+public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObject, INetworkReplicationObject
 {
     [Export] private float _health = 1000;
     [Export] public Godot.Collections.Array<MineableAreaLoot> Loot = new();
 
-    public Action<DamageContext> ClientImpact;
+    public Action<Vector3> ClientImpact;
 
     public Level Level;
+
+    private NetworkRegion _net;
+
+    enum PacketType : byte
+    {
+        ClientImpact
+    }
 
     public override void _Ready()
     {
@@ -42,11 +49,16 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
     {
         if (!context.IsServer)
         {
-            ClientImpact?.Invoke(context);
             return;
         }
 
         SetHealth(_health - context.Points);
+
+        BytePacker packer = BytePackerPool.Rent();
+        packer.WriteByte((byte)PacketType.ClientImpact);
+        packer.WriteVector3(context.CollisionPoint);
+        _net.ServerBroadcast(this, packer);
+        BytePackerPool.Return(packer);
         
         if (context.ItemStack == null)
         {
@@ -77,11 +89,25 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
         ItemStack drop = new ItemStack(picked.ItemId);
         var dropped = ItemStack.DropAtGlobalPosition(drop, Level, GlobalPosition);
         dropped.Position = new Vector3(dropped.Position.X, dropped.Position.Y + 1, dropped.Position.Z);
+
+
+    }
+
+    public void OnNetworkMessage(int fromPeer, BytePacker packer)
+    {
+        PacketType type = (PacketType)packer.ReadByte();
+        switch (type)
+        {
+            case PacketType.ClientImpact:
+                Vector3 collisionPoint = packer.ReadVector3();
+                ClientImpact?.Invoke(collisionPoint);
+                break;
+        }
+
     }
 
     public override void _EnterTree()
     {
-        
     }
 
     public override void _ExitTree()
@@ -92,10 +118,14 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
     public void LevelObjectCreate(Level level, NetworkId id, NetworkRegion network)
     {
         Level = level;
+        _net = network;
+        NetworkReplicator.AddObject(this, id);
     }
 
     public void LevelObjectDestroy(Level level)
     {
+        _net = null;
+        NetworkReplicator.RemoveObject(this);
     }
 
     public void SnapshotNetworkWrite(BytePacker packer)
@@ -113,4 +143,6 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
     public void SnapshotLoad(TagCompound tagCompound)
     {
     }
+
+ 
 }
