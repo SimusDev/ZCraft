@@ -114,6 +114,13 @@ public partial class EntityInteractor3D : RayCast3D, IFixedTickable, ILevelObjec
             InteractionContext context = InteractionContext.Create(Source).WithPlayer(_player);
             interactable.OnInteract(context);
         }
-
     }
+
+    #nullable enable
+    public GodotObject? ForceGetCollider()
+    {
+        ForceRaycastUpdate();
+        return GetCollider();
+    }
+    #nullable disable
 }

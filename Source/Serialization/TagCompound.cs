@@ -33,6 +33,12 @@ public class TagCompound
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool HasKey(string key)
+    {
+        return _base.ContainsKey(key);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetBool(string key, bool value)
     {
         _base[key] = value;

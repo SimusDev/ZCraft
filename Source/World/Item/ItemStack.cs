@@ -26,7 +26,10 @@ public sealed class ItemStack
     public ItemStack(Item item)
     {
         _itemId = Registry.Items.GetId(item);
-        
+
+        if (item.Components == null)
+            return;
+
         foreach(ItemComponent component in item.Components)
         {
             component.OnCreate(this);
@@ -38,6 +41,9 @@ public sealed class ItemStack
         Item item = Registry.Items.GetByName(itemId);
         _itemId = Registry.Items.GetId(item);
 
+        if (item.Components == null)
+            return;
+        
         foreach(ItemComponent component in item.Components)
         {
             component.OnCreate(this);
@@ -102,8 +108,8 @@ public sealed class ItemStack
         Item item = Item.Deserialize(packer);
         ItemStack itemStack = new ItemStack(item);
 
-        bool hasTags = packer.ReadBool();
-        if (hasTags)
+        bool hasNoTags = packer.ReadBool();
+        if (hasNoTags == false)
         {
             itemStack._tags = new();
             itemStack._tags.Deserialize(packer);

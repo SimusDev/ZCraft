@@ -20,7 +20,7 @@ public class ItemBehaviorContext
     private Level _level;
     private NetworkId _networkId;
     private NetworkRegion _network;
-
+    public bool Active = true;
 
     public ItemBehaviorContext(ItemHolderComponent itemHolder, ItemStack itemStack, Level level, NetworkId networkId, NetworkRegion network)
     {

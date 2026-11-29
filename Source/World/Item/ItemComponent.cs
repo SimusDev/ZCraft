@@ -10,7 +10,7 @@ public partial class ItemComponent : Resource
     public virtual void OnCreate(ItemStack source) {}
     public virtual void NetworkSerialize(ItemStack source, BytePacker packer) {}
     public virtual void NetworkDeserialize(ItemStack source, BytePacker packer) {}
-    public virtual void WorldSerialize(ItemStack source, BytePacker packer) {}
-    public virtual void WorldDeserialize(ItemStack source, BytePacker packer) {}
+    public virtual void WorldSerialize(ItemStack source, TagCompound tagCompound) {}
+    public virtual void WorldDeserialize(ItemStack source, TagCompound tagCompound) {}
 
 }

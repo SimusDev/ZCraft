@@ -89,7 +89,7 @@ public partial class DroppedItem : RigidBody3D, ILevelObject, ITickable, IIntera
 		_clientRoot.Position = new Vector3(0, -0.026f, 0);
 		AddChild(_clientRoot);
 
-		List<IUIIconLayerItemComponent> comps = _clientItem.GetClientComponents<IUIIconLayerItemComponent>();
+		List<UIIconLayerClientItemComponent> comps = _clientItem.GetClientComponents<UIIconLayerClientItemComponent>();
 		if (comps == null)
 			return;
 		

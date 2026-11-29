@@ -15,19 +15,14 @@ public partial class DurabilityItemComponent : ItemComponent
         Set(source, Durability);
     }
 
-    public override void NetworkSerialize(ItemStack source, BytePacker packer)
-    {
-        packer.WriteVarInt(Get(source));
-    }
-
-    public override void NetworkDeserialize(ItemStack source, BytePacker packer)
-    {
-        Set(source, packer.ReadVarInt());
-    }
-
     public static int Get(ItemStack source)
     {
         return source.GetTags().GetInt("Durability");
+    }
+
+    public static bool Has(ItemStack source)
+    {
+        return source.GetTags().HasKey("Durability");
     }
 
     public static void Set(ItemStack source, int durability)

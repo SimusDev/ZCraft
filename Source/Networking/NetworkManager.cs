@@ -143,7 +143,7 @@ namespace ZCraft.Source.Networking
 
             catch(Exception e)
             {
-                GD.Print($"Receiving Packet Error: {e}");
+                GD.PushError($"Receiving Packet Error: {e}");
             }
 
             finally

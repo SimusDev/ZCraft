@@ -13,7 +13,7 @@ namespace ZCraft.Source.Entity;
 public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILevelObject, ITickable, IFixedTickable
 {
     [Export] public Node EntityRoot;
-    
+
     public event Action<ItemStack> ItemStackChanged;
 
     [Export] private string _initialItemName;
@@ -185,7 +185,9 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     {
         for (int i = 0; i < _behaviorSystems.Count; i++)
         {
-            _behaviorSystems[i].OnInput(_behaviorSystemsContext[i], @event);
+            ItemBehaviorContext context = _behaviorSystemsContext[i];
+            if (context.Active)
+                _behaviorSystems[i].OnInput(context, @event);
         }
     }
 
@@ -193,7 +195,9 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     {
         for (int i = 0; i < _behaviorSystems.Count; i++)
         {
-            _behaviorSystems[i].OnTick(_behaviorSystemsContext[i], delta);
+            ItemBehaviorContext context = _behaviorSystemsContext[i];
+            if (context.Active)
+                _behaviorSystems[i].OnTick(context, delta);
         }
     }
 
@@ -201,7 +205,9 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     {
         for (int i = 0; i < _behaviorSystems.Count; i++)
         {
-            _behaviorSystems[i].OnFixedTick(_behaviorSystemsContext[i], delta);
+            ItemBehaviorContext context = _behaviorSystemsContext[i];
+            if (context.Active)
+                _behaviorSystems[i].OnFixedTick(context, delta);
         }
     }
 
