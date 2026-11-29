@@ -30,6 +30,7 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
     {
         Attack,
         SynchronizeState,
+        BroadcastEvent,
     }
 
     public void OnReady(ItemBehaviorContext context)
@@ -105,7 +106,12 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
         if (hasDurability && durability <= 0)
             return;
         
-        BaseEvents.OnMeleeWeaponAttackEvent?.Invoke(new MeleeWeaponAttackEvent(_context.EntityRoot, _context.ItemHolder));
+        BroadCastEvent();
+
+        BytePacker packerE = BytePackerPool.Rent();
+        packerE.WriteByte((byte)PacketType.BroadcastEvent);
+        _context.Network.ServerBroadcast(this, packerE);
+        BytePackerPool.Return(packerE);
 
         GodotObject collider = _interactor.ForceGetCollider();
 
@@ -131,6 +137,11 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
         }
 
         _cooldown = _behavior.AttackCooldownSeconds;
+    }
+
+    private void BroadCastEvent()
+    {
+        BaseEvents.OnMeleeWeaponAttackEvent?.Invoke(new MeleeWeaponAttackEvent(_context.EntityRoot, _context.ItemHolder));
     }
 
     private void SynchronizeState(BytePacker packer)
@@ -160,6 +171,9 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
                 break;
             case PacketType.SynchronizeState:
                 SynchronizeState(packer);
+                break;
+            case PacketType.BroadcastEvent:
+                BroadCastEvent();
                 break;
         }
     }
