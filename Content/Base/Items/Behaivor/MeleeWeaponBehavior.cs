@@ -7,6 +7,7 @@ namespace ZCraft.Content.Base.Items.Behaivor;
 public partial class MeleeWeaponBehavior : ItemBehavior
 {
     [Export] public double AttackCooldownSeconds = 1;
+    [Export] public float Damage = 25;
 
     public override IItemBehaviorSystem Build()
     {

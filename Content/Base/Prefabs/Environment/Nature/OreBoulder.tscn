@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://vjtv06pjmho7"]
+
+[ext_resource type="Script" uid="uid://ul2oj5wd2sj3" path="res://Content/Base/Source/Environment/MineableAreaComponent.cs" id="1_753ey"]
+[ext_resource type="Script" uid="uid://dbjc32620lddr" path="res://Content/Base/Source/Environment/MineableAreaLoot.cs" id="2_ne8dm"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_eye7n"]
+points = PackedVector3Array(-0.61, 0.006, -0.68, 0.48, 0.002, -0.7, 0.88, 0.013, -0.41, 0.98, 0, 0.24, 0.59, 0.005, 0.64, -0.42, 0.002, 0.7, -0.85, 0, 0.48, -0.96, 0.021, -0.28, -0.55, 0.44, -0.76, 0.51, 0.67, -0.72, 0.97, 0.52, -0.45, 1, 0.47, 0.2, 0.62, 0.6, 0.71, -0.5, 0.47, 0.76, -1.02, 0.35, 0.44, -0.98, 0.5, -0.32, -0.39, 0.89, -0.48, 0.45, 1.11, -0.55, 0.73, 1.01, -0.37, 0.68, 0.93, 0.23, 0.39, 1.11, 0.46, -0.37, 1.26, 0.39, -0.72, 0.91, 0.3, -0.77, 0.84, -0.22, -0.09, 1.25, -0.09)
+
+[sub_resource type="Resource" id="Resource_3fxko"]
+script = ExtResource("2_ne8dm")
+ItemId = "Iron:Ore"
+metadata/_custom_type_script = "uid://dbjc32620lddr"
+
+[node name="OreBoulder" type="StaticBody3D" unique_id=632484102]
+
+[node name="RockShape" type="CollisionShape3D" parent="." unique_id=301215268]
+shape = SubResource("ConvexPolygonShape3D_eye7n")
+
+[node name="MineableAreaComponent" type="Area3D" parent="." unique_id=1521547885]
+transform = Transform3D(1.065, 0, 0, 0, 1.065, 0, 0, 0, 1.065, 0, 0, 0)
+script = ExtResource("1_753ey")
+Loot = Array[ExtResource("2_ne8dm")]([SubResource("Resource_3fxko")])
+MinerType = "Ore"
+metadata/_custom_type_script = "uid://ul2oj5wd2sj3"
+
+[node name="RockShape" type="CollisionShape3D" parent="MineableAreaComponent" unique_id=1070234113]
+shape = SubResource("ConvexPolygonShape3D_eye7n")

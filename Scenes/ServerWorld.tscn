@@ -2,8 +2,24 @@
 
 [ext_resource type="PackedScene" uid="uid://2pkvvlivom4o" path="res://Scenes/World.tscn" id="1_bk1xb"]
 [ext_resource type="Script" uid="uid://c2cem23x3ttka" path="res://Source/World/Level.cs" id="2_mm2yh"]
+[ext_resource type="PackedScene" uid="uid://vjtv06pjmho7" path="res://Content/Base/Prefabs/Environment/Nature/OreBoulder.tscn" id="3_mm2yh"]
 
 [node name="World" unique_id=912735876 instance=ExtResource("1_bk1xb")]
 
-[node name="MainWorld" type="Node3D" parent="." index="3" unique_id=1065418233]
+[node name="MainWorld" type="Node3D" parent="." index="2" unique_id=1065418233]
 script = ExtResource("2_mm2yh")
+
+[node name="OreBoulder" parent="MainWorld" index="0" unique_id=632484102 instance=ExtResource("3_mm2yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015165269, 6.9955153)
+
+[node name="OreBoulder2" parent="MainWorld" index="1" unique_id=653239365 instance=ExtResource("3_mm2yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5459576, 0.015165269, 6.9955153)
+
+[node name="OreBoulder3" parent="MainWorld" index="2" unique_id=1108808748 instance=ExtResource("3_mm2yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.36003, 0.015165269, 6.9955153)
+
+[node name="OreBoulder4" parent="MainWorld" index="3" unique_id=1214076418 instance=ExtResource("3_mm2yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.09675, 0.015165269, 6.9955153)
+
+[node name="OreBoulder5" parent="MainWorld" index="4" unique_id=1678086888 instance=ExtResource("3_mm2yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.002164, 0.015165269, 6.9955153)

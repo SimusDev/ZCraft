@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c4aa1jmprgc7s"]
+
+[ext_resource type="PackedScene" uid="uid://b5unwykbcuaab" path="res://Resources/Scenes/World/Items/DroppedItem.tscn" id="1_g8uvl"]
+[ext_resource type="PackedScene" uid="uid://mjtp8rp8eaop" path="res://Content/Base/Prefabs/World/LootBagClientRender.tscn" id="2_266hr"]
+
+[node name="DroppedItem" unique_id=98496402 instance=ExtResource("1_g8uvl")]
+
+[node name="Client" parent="." index="2" unique_id=377961909 instance=ExtResource("2_266hr")]

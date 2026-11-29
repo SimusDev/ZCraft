@@ -35,4 +35,10 @@ public class NetworkRegion
         NetworkReplicator.SendMessageToPeers(Peers, @object, bytePacker, channel);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void ServerBroadcastTo(int peer, INetworkReplicationObject @object, BytePacker bytePacker, NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
+    {
+        NetworkReplicator.SendMessageToPeer(peer, @object, bytePacker, channel);
+    }
+
 }

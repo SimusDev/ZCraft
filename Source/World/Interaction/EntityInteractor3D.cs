@@ -71,13 +71,14 @@ public partial class EntityInteractor3D : RayCast3D, IFixedTickable, ILevelObjec
             return;
         }
 
-		SetCollisionMaskValue((int)WorldPhysicsCollisions.Layers.Interaction, true);
-
-
         foreach (var obj in _excludeBodies)
         {
             AddException(obj);
         }
+
+        SetCollisionMaskValue((int)WorldPhysicsCollisions.Layers.Interaction, true);
+        CollideWithAreas = true;
+        CollideWithBodies = true;
 
         if (NetworkManager.IsServer)
         {

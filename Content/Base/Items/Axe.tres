@@ -2,7 +2,16 @@
 
 [ext_resource type="Resource" uid="uid://dylleb8g6dhe0" path="res://Content/Base/Items/Behaivor/MeleeWeaponBehavior.tres" id="1_3f053"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_tq8iq"]
+[ext_resource type="Script" uid="uid://dc3nke7n4iny1" path="res://Source/World/Item/ClientItemComponent.cs" id="2_cn5k5"]
 [ext_resource type="Script" uid="uid://dpyishje6mkre" path="res://Content/Base/Items/Components/DurabilityItemComponent.cs" id="2_ud8kk"]
+[ext_resource type="PackedScene" uid="uid://dvnceiojjnar6" path="res://AIGenerated/Items/WoodenPickaxe.tscn" id="3_fjfrs"]
+[ext_resource type="Script" uid="uid://b3uvy20h6cqin" path="res://Source/World/Item/ClientComponents/FirstPersonPrefabRendererClientItemComponent.cs" id="4_n0w0v"]
+
+[sub_resource type="Resource" id="Resource_5hjli"]
+script = ExtResource("4_n0w0v")
+Prefab = ExtResource("3_fjfrs")
+ViewPosition = Vector3(0, 0, -1.5)
+metadata/_custom_type_script = "uid://b3uvy20h6cqin"
 
 [sub_resource type="Resource" id="Resource_ooe00"]
 script = ExtResource("2_ud8kk")
@@ -12,5 +21,5 @@ metadata/_custom_type_script = "uid://dpyishje6mkre"
 script = ExtResource("1_tq8iq")
 Behaviors = Array[Object]([ExtResource("1_3f053")])
 Components = Array[Object]([SubResource("Resource_ooe00")])
-ClientComponents = null
+ClientComponents = Array[ExtResource("2_cn5k5")]([SubResource("Resource_5hjli")])
 metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

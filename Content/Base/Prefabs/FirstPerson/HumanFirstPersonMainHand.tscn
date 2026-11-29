@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://du4g1gwew0nko"]
+
+[ext_resource type="PackedScene" path="res://AIGenerated/FirstPerson/FirstPersonHands.tscn" id="1_qwuq5"]
+[ext_resource type="Script" uid="uid://b6qx3cyhl6d3e" path="res://Content/Base/Prefabs/FirstPerson/HumanFirstPersonMainHand.cs" id="1_w5nmn"]
+
+[node name="HumanFirstPersonMainHand" type="Node3D" unique_id=312370242]
+script = ExtResource("1_w5nmn")
+
+[node name="FirstPersonHands" parent="." unique_id=1288231985 instance=ExtResource("1_qwuq5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09976512, 0.18745041)

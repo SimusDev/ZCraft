@@ -44,4 +44,28 @@ public static class NodeComposition
     }
     #nullable disable
 
+    #nullable enable
+    
+    public static T? FindNodeAboveByType<T>(Node? from) where T : class
+    {
+        if (from == null)
+            return null;
+        
+        Node node = from;
+
+        while (node != null)
+        {
+            if (node is T t)
+                return t;
+            
+            node = node.GetParent();
+        }
+
+        return null;
+    }
+
+    #nullable disable
+
+
+
 }

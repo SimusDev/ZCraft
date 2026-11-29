@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using Godot;
 using ZCraft.Content.Base.Items.Components;
+using ZCraft.Content.Base.Items.Events;
 using ZCraft.Source;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
@@ -23,6 +24,8 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
 
     private double _cooldown;
 
+    private DamageContext _damage;
+
     enum PacketType : byte
     {
         Attack,
@@ -33,6 +36,8 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
     {
         _context = context;
         _cooldown = _context.ItemStack.GetTags().GetDouble("MeleeAttackCooldown");
+        _damage = new(context.EntityRoot);
+        _damage.WithItemStack(context.ItemStack);
         NetworkReplicator.AddObject(this, context.NetworkId);
         _interactor = NodeComposition.FindNodeInChildrenRecursive<EntityInteractor3D>(context.EntityRoot);
         if (_interactor == null)
@@ -45,6 +50,7 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
         _context = null;
         _behavior = null;
         _interactor = null;
+        _damage = null;
         NetworkReplicator.RemoveObject(this);
     }
 
@@ -59,10 +65,7 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
     // Клиент сможет считерить!!! XDDDDDDDDDDD да и похуй!
     public bool CanAttack()
     {
-        if (_cooldown >= 0)
-            return false;
-        
-        return true;
+        return _cooldown <= 0;
     }
 
     public bool CannotAttack()
@@ -94,21 +97,27 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
     {
         if (_interactor == null)
             return;
-        
+
         ItemStack itemStack = _context.ItemStack;
         bool hasDurability = DurabilityItemComponent.Has(itemStack);
         int durability = DurabilityItemComponent.Get(itemStack);
 
         if (hasDurability && durability <= 0)
             return;
+        
+        BaseEvents.OnMeleeWeaponAttackEvent?.Invoke(new MeleeWeaponAttackEvent(_context.EntityRoot, _context.ItemHolder));
 
         GodotObject collider = _interactor.ForceGetCollider();
-        if (collider == null)
-        {
-            return;
-        }
 
-        
+        if (collider == null) {return;}
+
+        if (collider is IDamageReceiver damageReceiver)
+        {
+            _damage.SetPoints(_behavior.Damage);
+            _damage.SetCollisionPoint(_interactor.GetCollisionPoint());
+            _damage.WithItemStack(_context.ItemStack);
+            damageReceiver.ApplyDamage(_damage);
+        }
 
         if (hasDurability && _context.IsServer)
         {
@@ -117,12 +126,12 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
             BytePacker packer = BytePackerPool.Rent();
             packer.WriteByte((byte)PacketType.SynchronizeState);
             packer.WriteVarInt(durability);
-            _context.Network.ServerBroadcast(this, packer);
+            _context.Network.ServerBroadcastTo(_context.NetworkAuthority, this, packer);
             BytePackerPool.Return(packer);
         }
 
-        _cooldown = _behavior.AttackCooldownSeconds;
 
+        _cooldown = _behavior.AttackCooldownSeconds;
     }
 
     private void SynchronizeState(BytePacker packer)

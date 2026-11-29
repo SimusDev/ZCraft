@@ -21,6 +21,7 @@ public static class WorldPhysicsCollisions
         {
             body.SetCollisionLayerValue(i, false);
             body.SetCollisionLayerValue(i, false);
+            i--;
         }
     }
 }

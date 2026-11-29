@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dlm3tymns6xkp"]
+
+[ext_resource type="PackedScene" uid="uid://vjtv06pjmho7" path="res://Content/Base/Prefabs/Environment/Nature/OreBoulder.tscn" id="1_jsl65"]
+[ext_resource type="Script" uid="uid://diexobopupj2p" path="res://Content/Base/Prefabs/Environment/Nature/OreBoulderClient.cs" id="2_0d2ge"]
+[ext_resource type="PackedScene" uid="uid://bxrgv38c376t0" path="res://AIGenerated/Nature/OreBoulder.tscn" id="2_8wx47"]
+[ext_resource type="PackedScene" uid="uid://c8iy1ikto7ycv" path="res://Content/Base/Prefabs/Particles/Impacts/StoneImpact.tscn" id="3_c7jp3"]
+[ext_resource type="AudioStream" uid="uid://b4ca60jlt36ow" path="res://Content/Base/Sounds/Environment/Stone/StoneHit1.ogg" id="4_fw43j"]
+[ext_resource type="AudioStream" uid="uid://clm06pim6qunf" path="res://Content/Base/Sounds/Environment/Stone/StoneHit2.ogg" id="5_gsaen"]
+[ext_resource type="AudioStream" uid="uid://5n5jk4ljrish" path="res://Content/Base/Sounds/Environment/Stone/StoneHit3.ogg" id="6_ca8lk"]
+
+[node name="OreBoulder" unique_id=632484102 node_paths=PackedStringArray("_mineable") instance=ExtResource("1_jsl65")]
+script = ExtResource("2_0d2ge")
+_mineable = NodePath("MineableAreaComponent")
+_particles = ExtResource("3_c7jp3")
+_audio = Array[AudioStream]([ExtResource("4_fw43j"), ExtResource("5_gsaen"), ExtResource("6_ca8lk")])
+
+[node name="OreBoulder" parent="." index="1" unique_id=1017884212 instance=ExtResource("2_8wx47")]

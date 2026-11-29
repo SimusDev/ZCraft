@@ -10,7 +10,7 @@ using ZCraft.Source.World.Item;
 namespace ZCraft.Source.Entity;
 
 [GlobalClass]
-public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILevelObject, ITickable, IFixedTickable
+public sealed partial class ItemHolderComponent : Node, INetworkReplicationObject, ILevelObject, ITickable, IFixedTickable
 {
     [Export] public Node EntityRoot;
 
@@ -29,6 +29,9 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
         ReceiveState
     }
 
+    #nullable enable
+    public ItemStack? GetItemStackRef() => _itemStackRef;
+    #nullable disable
     public override void _Ready()
     {
         if (NetworkManager.IsServer)
@@ -93,10 +96,6 @@ public partial class ItemHolderComponent : Node, INetworkReplicationObject, ILev
     #nullable enable
     private void SetItemStackClient(ItemStack? stack)
     {
-        if (_itemStackRef == stack)
-            return;
-
-
         ItemStackChanged?.Invoke(_itemStackRef);
     }
     #nullable disable

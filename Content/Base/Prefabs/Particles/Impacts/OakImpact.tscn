@@ -1,0 +1,114 @@
+[gd_scene format=4 uid="uid://ba58doogysha7"]
+
+[ext_resource type="Script" uid="uid://d3ris1nb0e84v" path="res://Content/Base/Prefabs/Particles/Impacts/SurfaceImpactVfx.cs" id="1_hnu3n"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edld3"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.74509805, 0.6117647, 0.45490196, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bq21w"]
+resource_name = "Voxel Dust"
+material = SubResource("StandardMaterial3D_edld3")
+size = Vector3(0.088, 0.073, 0.081)
+
+[sub_resource type="Curve" id="Curve_872jm"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.24, 0.66), 0.0, 0.0, 0, 0, Vector2(0.71, 0.91), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_duot1"]
+offsets = PackedFloat32Array(0, 0.14, 0.32, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0.06, 1, 1, 1, 0.38, 0.95, 0.95, 0.95, 0.31, 0.9, 0.9, 0.9, 0.16, 0.85, 0.85, 0.85, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b4ges"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic_specular = 0.22
+roughness = 0.88
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_djh4c"]
+resource_name = "Oak Splinter"
+_surfaces = [{
+"aabb": AABB(-0.017, -0.072, -0.016999999, 0.043, 0.154, 0.033),
+"attribute_data": PackedByteArray("uolR/7qJUf+6iVH/uolR/7qJUf+6iVH/kmA5/5JgOf+SYDn/kmA5/5JgOf+SYDn/bEku/2xJLv9sSS7/bEku/9Ggav/RoGr/0aBq/9Ggav+AVTj/gFU4/4BVOP+AVTj/1613/9etd//XrXf/1613/w=="),
+"format": 34359742479,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADAAOAA8AEAARABIAEAATABEAFAAVABYAFAAWABcAGAAZABoAGAAbABkA"),
+"material": SubResource("StandardMaterial3D_b4ges"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 28,
+"vertex_data": PackedByteArray("j8J1vLx0k71vEoM8lkOLPBKDQD1vEoM89P3UPBKDQL1vEoM8j8J1vLx0k71vEoM8lkOLvJ7vpz1vEoM8lkOLPBKDQD1vEoM8j8J1vLx0k72VQ4u89P3UPBKDQL2VQ4u8lkOLPBKDQD2VQ4u8j8J1vLx0k72VQ4u8lkOLPBKDQD2VQ4u8lkOLvJ7vpz2VQ4u8j8J1vLx0k71vEoM8j8J1vLx0k72VQ4u8lkOLvJ7vpz2VQ4u8lkOLvJ7vpz1vEoM89P3UPBKDQL1vEoM8lkOLPBKDQD2VQ4u89P3UPBKDQL2VQ4u8lkOLPBKDQD1vEoM8j8J1vLx0k71vEoM89P3UPBKDQL1vEoM89P3UPBKDQL2VQ4u8j8J1vLx0k72VQ4u8lkOLvJ7vpz1vEoM8lkOLPBKDQD2VQ4u8lkOLPBKDQD1vEoM8lkOLvJ7vpz2VQ4u8/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCApAFbfvp/0cCkAVt++n/RwKQBW376f9HApAFbfvp/0cDP9C6L736Kxc/0LovvforFz/Qui+9+isXP9C6L736KxXuwezBnP02se7B7MGc/Tax7sHswZz9NrHuwezBnP02s7MARv5BWUtXswBG/kFZS1ezAEb+QVlLV7MARv5BWUtU=")
+}]
+
+[sub_resource type="Curve" id="Curve_onqki"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.52, 0.86), 0.0, 0.0, 0, 0, Vector2(0.79, 0.63), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_rw4n5"]
+offsets = PackedFloat32Array(0, 0.42, 0.75, 1)
+colors = PackedColorArray(0.5529412, 0.5529412, 0.5529412, 1, 0.7058824, 0.7058824, 0.7058824, 1, 0.8784314, 0.8784314, 0.8784314, 1, 1, 1, 1, 1)
+
+[node name="OakImpact" type="Node3D" unique_id=389143396]
+physics_interpolation_mode = 2
+script = ExtResource("1_hnu3n")
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=716593124]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.58
+one_shot = true
+explosiveness = 0.87
+lifetime_randomness = 0.24
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+draw_order = 2
+mesh = SubResource("BoxMesh_bq21w")
+emission_shape = 1
+emission_sphere_radius = 0.042
+direction = Vector3(0, 1, 0)
+spread = 76.0
+gravity = Vector3(0, 0.43, 0)
+initial_velocity_min = 0.46
+initial_velocity_max = 1.18
+angular_velocity_min = -62.0
+angular_velocity_max = 62.0
+damping_min = 0.53
+damping_max = 0.81
+angle_min = -170.0
+angle_max = 170.0
+scale_amount_min = 0.58
+scale_amount_max = 1.36
+scale_amount_curve = SubResource("Curve_872jm")
+color_ramp = SubResource("Gradient_duot1")
+
+[node name="Debris" type="CPUParticles3D" parent="." unique_id=974201748]
+cast_shadow = 0
+emitting = false
+amount = 15
+lifetime = 0.61
+one_shot = true
+explosiveness = 0.92
+lifetime_randomness = 0.21
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+mesh = SubResource("ArrayMesh_djh4c")
+emission_shape = 1
+emission_sphere_radius = 0.025
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 54.0
+gravity = Vector3(0, -7.65, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.68
+angular_velocity_min = -475.0
+angular_velocity_max = 470.0
+damping_min = 0.35
+damping_max = 0.78
+angle_min = -175.0
+angle_max = 175.0
+scale_amount_min = 0.61
+scale_amount_max = 1.28
+scale_amount_curve = SubResource("Curve_onqki")
+color_initial_ramp = SubResource("Gradient_rw4n5")

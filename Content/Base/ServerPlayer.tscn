@@ -14,7 +14,7 @@
 
 [node name="NetworkTransform" type="Node" parent="." unique_id=919208360 node_paths=PackedStringArray("_nodes")]
 script = ExtResource("1_ooe00")
-_nodes = [NodePath(".."), NodePath("../Head/EntityCamera3D")]
+_nodes = [NodePath(".."), NodePath("../Head/EntityCamera3D"), NodePath("../Head")]
 metadata/_custom_type_script = "uid://bbh3wlyr6om1g"
 
 [node name="PlayerComponent" type="Node" parent="." unique_id=2012554868 node_paths=PackedStringArray("RootNode")]
@@ -30,7 +30,7 @@ metadata/_custom_type_script = "uid://dbrf7tttx37yo"
 [node name="ItemHolderComponent" type="Node" parent="." unique_id=2031150319 node_paths=PackedStringArray("EntityRoot")]
 script = ExtResource("4_uvg65")
 EntityRoot = NodePath("..")
-_initialItemName = "Military:Ak47"
+_initialItemName = "HumanMainHand"
 metadata/_custom_type_script = "uid://dtku1a2lphk6q"
 
 [node name="Head" type="Node3D" parent="." unique_id=1602118586 node_paths=PackedStringArray("_body", "_camera")]

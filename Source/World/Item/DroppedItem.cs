@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using ZCraft.Content.Base.Items.Components;
+using ZCraft.Content.Base.Prefabs.World;
 using ZCraft.Source.Entity;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
@@ -14,14 +15,14 @@ public partial class DroppedItem : RigidBody3D, ILevelObject, ITickable, IIntera
 	private ItemStack _serverItemStack = null;
 	public ItemStack ServerItemStack => _serverItemStack;
 	public Item _clientItem;
-	public const string DroppedItemScenePath = "res://Resources/Scenes/World/Items/DroppedItem.tscn";
+	public const string DroppedItemScenePath = "res://Resources/Scenes/World/Items/DroppedItemServer.tscn";
 
 	public bool _isServerSide = true;
 	public double _liveTime = 0;
 
-	private Node3D _clientRoot;
+	private LootBagClientRender _clientRender;
 
-    public override void _EnterTree()
+	public override void _EnterTree()
 	{
 		SetCollisionLayerValue((int)WorldPhysicsCollisions.Layers.Interaction, true);
 		SetCollisionMaskValue((int)WorldPhysicsCollisions.Layers.Interaction, true);
@@ -30,17 +31,33 @@ public partial class DroppedItem : RigidBody3D, ILevelObject, ITickable, IIntera
 		Ticker.Registry.Add(this);
 
 	}
+	
 
-    public override void _ExitTree()
+	public override void _ExitTree()
+	{
+		Ticker.Registry.Remove(this);
+	}
+
+	public override void _Ready()
 	{
 		if (NetworkManager.IsServer)
 			return;
-
-		Ticker.Registry.Remove(this);
 		
+		_clientRender = GetNode<LootBagClientRender>("Client");
+
+		List<UIIconLayerClientItemComponent> comps = _clientItem.GetClientComponents<UIIconLayerClientItemComponent>();
+		if (comps == null)
+			return;
+		
+		foreach(UIIconLayerClientItemComponent comp in comps)
+		{
+			_clientRender.ItemIcon = comp.Texture;
+			_clientRender.IconTint = comp.Color;
+		}
 	}
 
-    public void OnTick(double delta)
+
+	public void OnTick(double delta)
 	{
 		if (_liveTime == -1)
 			return;
@@ -81,35 +98,12 @@ public partial class DroppedItem : RigidBody3D, ILevelObject, ITickable, IIntera
 	public void SnapshotNetworkRead(BytePacker packer)
 	{
 		_clientItem = Item.Deserialize(packer);
-
-		if (NetworkManager.IsServer)
-			return;
-		
-		_clientRoot = new();
-		_clientRoot.Position = new Vector3(0, -0.026f, 0);
-		AddChild(_clientRoot);
-
-		List<UIIconLayerClientItemComponent> comps = _clientItem.GetClientComponents<UIIconLayerClientItemComponent>();
-		if (comps == null)
-			return;
-		
-		foreach(var comp in comps)
-		{
-			Sprite3D sprite = new();
-			sprite.Texture = comp.Texture;
-			sprite.Modulate = comp.Color;
-			sprite.Scale = new Vector3(3, 3, 3);
-			sprite.RotationDegrees = new Vector3(-90f, 0, 0);
-			sprite.TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest;
-			_clientRoot.AddChild(sprite);
-		}
-
 	}
 
 	public void SnapshotSave(TagCompound tagCompound) {}
 	public void SnapshotLoad(TagCompound tagCompound) {}
 
-    public void OnInteract(InteractionContext context)
+	public void OnInteract(InteractionContext context)
 	{
 		
 	}

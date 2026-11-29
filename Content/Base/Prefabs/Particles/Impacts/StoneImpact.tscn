@@ -1,0 +1,113 @@
+[gd_scene format=4 uid="uid://c8iy1ikto7ycv"]
+
+[ext_resource type="Script" uid="uid://d3ris1nb0e84v" path="res://Content/Base/Prefabs/Particles/Impacts/SurfaceImpactVfx.cs" id="1_lj1pc"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5uevh"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0.7058824, 0.7058824, 0.6627451, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n1yhn"]
+resource_name = "Voxel Dust"
+material = SubResource("StandardMaterial3D_5uevh")
+size = Vector3(0.128, 0.106, 0.117)
+
+[sub_resource type="Curve" id="Curve_nck40"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.24, 0.66), 0.0, 0.0, 0, 0, Vector2(0.71, 0.91), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_ut7s7"]
+offsets = PackedFloat32Array(0, 0.14, 0.32, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0.06, 1, 1, 1, 0.43, 0.95, 0.95, 0.95, 0.31, 0.9, 0.9, 0.9, 0.16, 0.85, 0.85, 0.85, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2352h"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic_specular = 0.22
+roughness = 0.88
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_y47dc"]
+resource_name = "Chipped Stone"
+_surfaces = [{
+"aabb": AABB(-0.039, -0.031, -0.038, 0.085, 0.077, 0.084),
+"attribute_data": PackedByteArray("VVdU/1VXVP9VV1T/VVdU/1VXVP9VV1T/i4+L/4uPi/+Lj4v/i4+L/4uPi/+Lj4v/pqml/6appf+mqaX/ZWli/2VpYv9laWL/fIB5/3yAef98gHn/c3dw/3N3cP9zd3D/c3dw/3N3cP9zd3D/sLKs/7CyrP+wsqz/"),
+"format": 34359742479,
+"index_count": 30,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0A"),
+"material": SubResource("StandardMaterial3D_2352h"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("d74fvUJg5bzjpRu9xSAwPbbz/bx3vh89f2o8PRsv3bx/ary8d74fvUJg5bzjpRu9WDm0vEJg5bx/ajw9xSAwPbbz/bx3vh89d74fvUJg5bzjpRu9f2o8PRsv3bx/ary8lkMLPX9qPD1vEgM8d74fvUJg5bzjpRu9lkMLPX9qPD1vEgM8vHQTvY/C9TxCYGW8f2o8PRsv3bx/ary8xSAwPbbz/bx3vh89lkMLPX9qPD1vEgM8xSAwPbbz/bx3vh89WDm0vEJg5bx/ajw9QmBlvLx0kzx/ajw9xSAwPbbz/bx3vh89QmBlvLx0kzx/ajw9lkMLPX9qPD1vEgM8d74fvUJg5bzjpRu9QmBlvLx0kzx/ajw9WDm0vEJg5bx/ajw9d74fvUJg5bzjpRu9vHQTvY/C9TxCYGW8QmBlvLx0kzx/ajw9vHQTvY/C9TxCYGW8lkMLPX9qPD1vEgM8QmBlvLx0kzx/ajw9LIq0Aq4Kab4sirQCrgppviyKtAKuCmm+g3qXBnwFLMODepcGfAUsw4N6lwZ8BSzDTtyB8pJVkYFO3IHyklWRgU7cgfKSVZGBTeB67van7IJN4Hru9qfsgk3geu72p+yC5Or2ju13KMfk6vaO7Xcox+Tq9o7tdyjHJozifeNyJIYmjOJ943IkhiaM4n3jciSGnaHjnb1VOqqdoeOdvVU6qp2h4529VTqq/iIskH2PU7b+IiyQfY9Ttv4iLJB9j1O2JSfKd4egnb4lJ8p3h6CdviUnyneHoJ2+cmaQzc0+PbByZpDNzT49sHJmkM3NPj2w")
+}]
+
+[sub_resource type="Curve" id="Curve_fr6o7"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.52, 0.86), 0.0, 0.0, 0, 0, Vector2(0.79, 0.63), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_gu5ee"]
+offsets = PackedFloat32Array(0, 0.42, 0.75, 1)
+colors = PackedColorArray(0.5529412, 0.5529412, 0.5529412, 1, 0.7058824, 0.7058824, 0.7058824, 1, 0.8784314, 0.8784314, 0.8784314, 1, 1, 1, 1, 1)
+
+[node name="StoneImpact" type="Node3D" unique_id=248349260]
+physics_interpolation_mode = 2
+script = ExtResource("1_lj1pc")
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=1026804787]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.66
+one_shot = true
+explosiveness = 0.87
+lifetime_randomness = 0.24
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+draw_order = 2
+mesh = SubResource("BoxMesh_n1yhn")
+emission_shape = 1
+emission_sphere_radius = 0.042
+direction = Vector3(0, 1, 0)
+spread = 76.0
+gravity = Vector3(0, 0.43, 0)
+initial_velocity_min = 0.46
+initial_velocity_max = 1.32
+angular_velocity_min = -62.0
+angular_velocity_max = 62.0
+damping_min = 0.53
+damping_max = 0.81
+angle_min = -170.0
+angle_max = 170.0
+scale_amount_min = 0.58
+scale_amount_max = 1.36
+scale_amount_curve = SubResource("Curve_nck40")
+color_ramp = SubResource("Gradient_ut7s7")
+
+[node name="Debris" type="CPUParticles3D" parent="." unique_id=2078381320]
+cast_shadow = 0
+emitting = false
+amount = 19
+lifetime = 0.52
+one_shot = true
+explosiveness = 0.92
+lifetime_randomness = 0.21
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+mesh = SubResource("ArrayMesh_y47dc")
+emission_shape = 1
+emission_sphere_radius = 0.025
+direction = Vector3(0, 1, 0)
+spread = 63.0
+gravity = Vector3(0, -9.35, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.16
+angular_velocity_min = -475.0
+angular_velocity_max = 470.0
+damping_min = 0.45
+damping_max = 1.08
+angle_min = -175.0
+angle_max = 175.0
+scale_amount_min = 0.61
+scale_amount_max = 1.28
+scale_amount_curve = SubResource("Curve_fr6o7")
+color_initial_ramp = SubResource("Gradient_gu5ee")

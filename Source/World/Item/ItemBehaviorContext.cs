@@ -10,9 +10,10 @@ public class ItemBehaviorContext
     public Level Level => _level;
     public NetworkId NetworkId => _networkId;
     public NetworkRegion Network => _network;
+    public int NetworkAuthority => _itemHolder.GetMultiplayerAuthority();
 
     public Godot.Node EntityRoot => _itemHolder.EntityRoot;
-    
+
     public bool IsServer => NetworkManager.IsServer; 
 
     private ItemHolderComponent _itemHolder;

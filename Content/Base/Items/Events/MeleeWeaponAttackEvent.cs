@@ -1,9 +1,11 @@
 using System;
+using Godot;
+using ZCraft.Source.Entity;
 using ZCraft.Source.Events;
 
-namespace ZCraft.Content.Base.Items.Events;
-
-public struct MeleeWeaponAttackEvent : IGameEvent
+public struct MeleeWeaponAttackEvent(Node entityRoot, ItemHolderComponent itemHolder)
 {
-    
+    public readonly Node EntityRoot = entityRoot;
+    public readonly Node ItemHolder = itemHolder;
+
 }

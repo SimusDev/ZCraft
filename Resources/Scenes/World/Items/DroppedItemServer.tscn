@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://6vgviegfgcxt"]
+
+[ext_resource type="PackedScene" uid="uid://b5unwykbcuaab" path="res://Resources/Scenes/World/Items/DroppedItem.tscn" id="1_lesqy"]
+
+[node name="DroppedItem" unique_id=98496402 instance=ExtResource("1_lesqy")]
