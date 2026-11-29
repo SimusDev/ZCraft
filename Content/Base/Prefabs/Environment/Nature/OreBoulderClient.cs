@@ -33,8 +33,10 @@ public partial class OreBoulderClient : StaticBody3D, ILevelObject
         vfx.GlobalPosition = context.CollisionPoint;
 
         AudioStreamPlayer3DAutoFree audioPlayer = new();
+        audioPlayer.MaxDistance = 20;
         audioPlayer.Stream = _audio.PickRandom();
         GetParent().AddChild(audioPlayer);
+        audioPlayer.GlobalPosition = context.CollisionPoint;
         audioPlayer.Play();
     }
 
