@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 NetworkManager="*uid://bn0opjrd68nb0"
 InterfaceStack="*uid://gwntxvudtoi2"
+Vash="*uid://dexp225jytdji"
 
 [display]
 
@@ -33,7 +34,7 @@ project/assembly_name="ZCraft"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/asset_placer/plugin.cfg")
+enabled=PackedStringArray("res://addons/Vash/plugin.cfg", "res://addons/asset_placer/plugin.cfg")
 
 [input]
 

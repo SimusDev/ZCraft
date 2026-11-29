@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://cqgyqhbu2pf7l"]
+
+[ext_resource type="Script" uid="uid://s6oyx0125gsp" path="res://addons/Vash/Node/VashCommandPrompt.cs" id="1_3g8ko"]
+[ext_resource type="Script" uid="uid://1djcxxwy8jyv" path="res://addons/Vash/Node/VashOutputRichText.cs" id="1_osqdr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dn4jm"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ysdge"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.30588236)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tvl3c"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+
+[node name="Vash" type="Control" unique_id=411799443]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BG" type="ColorRect" parent="." unique_id=861292854]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="VashOutputRichText" type="RichTextLabel" parent="." unique_id=1865842751]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -31.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_osqdr")
+metadata/_custom_type_script = "uid://b8xmcxc5yu5r0"
+
+[node name="VashCommandPrompt" type="LineEdit" parent="." unique_id=223964375]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -31.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_dn4jm")
+theme_override_styles/read_only = SubResource("StyleBoxFlat_ysdge")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tvl3c")
+script = ExtResource("1_3g8ko")
+metadata/_custom_type_script = "uid://co6kgardp8hha"

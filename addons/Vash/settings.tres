@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="VashSettings" format=3 uid="uid://bl8i0sgsi3du8"]
+
+[ext_resource type="Script" uid="uid://cbyeaopjt2cq5" path="res://addons/Vash/VashCommandPack.cs" id="1_nfis5"]
+[ext_resource type="Script" uid="uid://d03mmrfboutiw" path="res://addons/Vash/VashCommand.cs" id="2_5708b"]
+[ext_resource type="Script" uid="uid://crotk7tes2md" path="res://addons/Vash/VashSettings.cs" id="2_wh8w2"]
+[ext_resource type="Script" uid="uid://d0lv8qhbuo0lb" path="res://addons/Vash/DefaultCommands/Clear_cmd.cs" id="3_5708b"]
+[ext_resource type="Script" uid="uid://b6aol5aqd3g5w" path="res://addons/Vash/DefaultCommands/Print_cmd.cs" id="4_0ruo5"]
+
+[sub_resource type="Resource" id="Resource_5708b"]
+script = ExtResource("2_5708b")
+Id = "clear"
+ExecutionScript = ExtResource("3_5708b")
+metadata/_custom_type_script = "uid://d03mmrfboutiw"
+
+[sub_resource type="Resource" id="Resource_0ruo5"]
+script = ExtResource("2_5708b")
+Id = "print"
+ExecutionScript = ExtResource("4_0ruo5")
+metadata/_custom_type_script = "uid://d03mmrfboutiw"
+
+[sub_resource type="Resource" id="Resource_or27c"]
+script = ExtResource("1_nfis5")
+Id = "vash:default"
+Commands = Array[ExtResource("2_5708b")]([SubResource("Resource_5708b"), SubResource("Resource_0ruo5")])
+metadata/_custom_type_script = "uid://cbyeaopjt2cq5"
+
+[resource]
+script = ExtResource("2_wh8w2")
+CommandPacks = Array[ExtResource("1_nfis5")]([SubResource("Resource_or27c")])
+metadata/_custom_type_script = "uid://crotk7tes2md"

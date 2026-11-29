@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dexp225jytdji"]
+
+[ext_resource type="Script" uid="uid://bk048mjqerbm3" path="res://addons/Vash/VashBootstrap.cs" id="1_ouoe6"]
+
+[node name="VashBootstrap" type="Node" unique_id=1593093028]
+script = ExtResource("1_ouoe6")
