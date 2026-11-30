@@ -1,8 +1,8 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://h7axjj0gyx4c"]
 
-[ext_resource type="Script" path="res://AIGenerated/FirstPerson/FirstPersonHands.cs" id="1_31h87"]
-[ext_resource type="Texture2D" path="res://AIGenerated/Player/ScoutClassic.png" id="2_17pbi"]
-[ext_resource type="Texture2D" path="res://AIGenerated/Player/ScoutSlim.png" id="3_65886"]
+[ext_resource type="Script" uid="uid://dkag0iqm7buup" path="res://AIGenerated/FirstPerson/FirstPersonHands.cs" id="1_31h87"]
+[ext_resource type="Texture2D" uid="uid://da4w1iocnt3r8" path="res://AIGenerated/Player/ScoutClassic.png" id="2_17pbi"]
+[ext_resource type="Texture2D" uid="uid://b5owwpmcc5cag" path="res://AIGenerated/Player/ScoutSlim.png" id="3_65886"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_rajvl"]
 resource_name = "Classic Hands"
@@ -96,15 +96,17 @@ bind/3/name = &""
 bind/3/bone = 3
 bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.324, 0.7, 0.237)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o0v2o"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_31h87"]
 albedo_texture = ExtResource("2_17pbi")
+roughness = 0.94
 texture_filter = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ar8a"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_17pbi"]
 transparency = 2
 alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("2_17pbi")
+roughness = 0.94
 texture_filter = 0
 
 [sub_resource type="Animation" id="Animation_h8r3v"]
@@ -570,7 +572,7 @@ bones/2/parent = -1
 bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.324, -0.475, -0.237)
 bones/2/enabled = true
 bones/2/position = Vector3(-0.324, -0.475, -0.237)
-bones/2/rotation = Quaternion(0.5064426, 0, -0.19239897, 0.8405346)
+bones/2/rotation = Quaternion(0.50644267, 0, -0.192399, 0.84053475)
 bones/2/scale = Vector3(1, 1, 1)
 bones/3/name = "ForearmL"
 bones/3/parent = 2
@@ -586,12 +588,14 @@ custom_aabb = AABB(-0.9, -0.88, -1.16, 1.8, 1.52, 1.16)
 mesh = SubResource("ArrayMesh_rajvl")
 skin = SubResource("Skin_ba33b")
 skeleton = NodePath("..")
-surface_material_override/0 = SubResource("StandardMaterial3D_o0v2o")
-surface_material_override/1 = SubResource("StandardMaterial3D_6ar8a")
+surface_material_override/0 = SubResource("StandardMaterial3D_31h87")
+surface_material_override/1 = SubResource("StandardMaterial3D_17pbi")
 
 [node name="RightGrip" type="Marker3D" parent="." unique_id=1448469534]
-transform = Transform3D(0.98235816, 0.17986614, 0.05119229, -0.18663934, 0.9601763, 0.20791171, -0.011757346, -0.21379827, 0.97680706, 0.266, -0.263, -0.565)
+transform = Transform3D(0.9823581, 0.17986614, 0.051192295, -0.18663934, 0.9601762, 0.20791173, -0.011757344, -0.21379827, 0.976807, 0.266, -0.263, -0.565)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1314121131]
 libraries/ = SubResource("AnimationLibrary_4wgy2")
 autoplay = &"idle"
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1776229742]

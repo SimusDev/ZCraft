@@ -34,7 +34,7 @@ project/assembly_name="ZCraft"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/Vash/plugin.cfg", "res://addons/asset_placer/plugin.cfg")
+enabled=PackedStringArray("res://addons/Vash/plugin.cfg", "res://addons/anthonyec.camera_preview/plugin.cfg")
 
 [input]
 

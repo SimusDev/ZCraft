@@ -1,13 +1,21 @@
 using Godot;
 using System;
+using ZCraft.Content.Base.Events;
 using ZCraft.Content.Base.Items.Behaivor;
+using ZCraft.Source.Content.Base.Interface;
 using ZCraft.Source.Networking;
 using ZCraft.Source.World.Item;
 using ZCraft.Source.World.Item.ClientComponents;
+using ZCraft.Source.World.Player;
 
 namespace ZCraft.Source.Content.Base;
 public partial class Base : Content
 {
+
+    private PlayerUI _playerUIPackedScene;
+    private PlayerUI _playerUI;
+
+
     public override void OnRegistryStep()
     {
         PackedScene serverPlayer = LoadGDResource<PackedScene>("ServerPlayer.tscn");
@@ -29,6 +37,32 @@ public partial class Base : Content
         RegisterOreAndIngot("Tin");
         RegisterOreAndIngot("Gold");
         RegisterOreAndIngot("Lead");
+
+        ZCraftWorld.GameWorldReadyEvent += OnGameWorldReady;
+
+
+        PlayerEvents.LocalPlayerSpawned += OnLocalPlayerSpawned;
+        PlayerEvents.LocalPlayerDespawned += OnLocalPlayerDespawned;
+    }
+
+    private void OnGameWorldReady(ZCraftWorld world)
+    {
+        if (NetworkManager.IsServer)
+            return;
+        
+        _playerUI = LoadGDResource<PackedScene>("Interface/PlayerUI.tscn").Instantiate<PlayerUI>();
+        world.AddChild(_playerUI);
+    }
+
+    private void OnLocalPlayerDespawned(PlayerComponent component)
+    {
+        
+    }
+
+
+    private void OnLocalPlayerSpawned(PlayerComponent component)
+    {
+        
     }
 
     public void RegisterHumanMainHand()

@@ -95,6 +95,16 @@ public static class ObjectSerializer
                 p.ReadBytes(result);
                 return result;
             });
+
+        Register<Vector3>(
+            (v, p) =>
+            {
+                p.WriteVector3(v);
+            },
+            p =>
+            {
+                return p.ReadVector3();
+            });
         
         Register<TagCompound>(
             (v, p) =>

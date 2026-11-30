@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace ZCraft.Source.Serialization;
@@ -7,6 +8,28 @@ namespace ZCraft.Source.Serialization;
 public class TagCompound
 {
     private Dictionary<string, object> _base = new();
+
+    public TagCompound Copy()
+    {
+        TagCompound copy = new();
+        Dictionary<string, object> data = new(_base.Count);
+
+        foreach(var kvp in _base)
+        {
+            object value = kvp.Value;
+
+            if (value is byte[] byteArray)
+                value = byteArray?.Clone();
+            
+            if (value is TagCompound tag)
+                value = tag.Copy();
+
+            data[kvp.Key] = value;
+        }
+
+        copy._base = data;
+        return copy;
+    }
 
     public void Serialize(BytePacker packer)
     {

@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="Item" format=3 uid="uid://dlhcr6spwx0yl"]
 
 [ext_resource type="Resource" uid="uid://dylleb8g6dhe0" path="res://Content/Base/Items/Behaivor/MeleeWeaponBehavior.tres" id="1_3f053"]
+[ext_resource type="Script" uid="uid://dhsumtwwgo12p" path="res://Source/World/Item/ItemBehavior.cs" id="1_n0w0v"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_tq8iq"]
 [ext_resource type="Script" uid="uid://dc3nke7n4iny1" path="res://Source/World/Item/ClientItemComponent.cs" id="2_cn5k5"]
 [ext_resource type="Script" uid="uid://dpyishje6mkre" path="res://Content/Base/Items/Components/DurabilityItemComponent.cs" id="2_ud8kk"]
 [ext_resource type="PackedScene" uid="uid://dvnceiojjnar6" path="res://AIGenerated/Items/WoodenPickaxe.tscn" id="3_fjfrs"]
 [ext_resource type="Script" uid="uid://b3uvy20h6cqin" path="res://Source/World/Item/ClientComponents/FirstPersonPrefabRendererClientItemComponent.cs" id="4_n0w0v"]
+[ext_resource type="Script" uid="uid://bhqlj5xmei8oh" path="res://Source/World/Item/ItemComponent.cs" id="6_8dxty"]
 
 [sub_resource type="Resource" id="Resource_5hjli"]
 script = ExtResource("4_n0w0v")
 Prefab = ExtResource("3_fjfrs")
-ViewPosition = Vector3(0, 0, -1.5)
+ViewPosition = Vector3(0.6488843, -0.8495556, -0.75947005)
+ViewRotation = Vector3(-0.028678486, -1.3743383, 0.14309043)
 metadata/_custom_type_script = "uid://b3uvy20h6cqin"
 
 [sub_resource type="Resource" id="Resource_ooe00"]
@@ -19,7 +22,7 @@ metadata/_custom_type_script = "uid://dpyishje6mkre"
 
 [resource]
 script = ExtResource("1_tq8iq")
-Behaviors = Array[Object]([ExtResource("1_3f053")])
-Components = Array[Object]([SubResource("Resource_ooe00")])
+Behaviors = Array[ExtResource("1_n0w0v")]([ExtResource("1_3f053")])
+Components = Array[ExtResource("6_8dxty")]([SubResource("Resource_ooe00")])
 ClientComponents = Array[ExtResource("2_cn5k5")]([SubResource("Resource_5hjli")])
 metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

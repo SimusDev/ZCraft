@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://AIGenerated/UI/Survival/SurvivalMeter.cs" id="1_meter"]
+[ext_resource type="Texture2D" path="res://AIGenerated/UI/Survival/SurvivalIcons.png" id="2_icons"]
+
+[sub_resource type="AtlasTexture" id="VitalIcon"]
+atlas = ExtResource("2_icons")
+region = Rect2(28, 0, 14, 14)
+filter_clip = true
+
+[node name="ThirstBar" type="Range"]
+custom_minimum_size = Vector2(132, 18)
+offset_right = 156.0
+offset_bottom = 18.0
+mouse_filter = 2
+texture_filter = 1
+max_value = 100.0
+step = 0.01
+value = 100.0
+script = ExtResource("1_meter")
+Icon = SubResource("VitalIcon")
+Accent = Color(0.349020, 0.666667, 0.717647, 1)

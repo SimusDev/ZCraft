@@ -1,16 +1,31 @@
 [gd_scene format=3 uid="uid://ddwtld50ousep"]
 
 [ext_resource type="Script" uid="uid://bbh3wlyr6om1g" path="res://Source/World/Synchronizers/NetworkTransform.cs" id="1_ooe00"]
+[ext_resource type="Script" uid="uid://e6iyng3gw1m5" path="res://Source/Entity/LivingEntityAttributes.cs" id="2_fa24j"]
 [ext_resource type="Script" uid="uid://draa8cx16pv2g" path="res://Source/World/Player/PlayerComponent.cs" id="2_jh3ks"]
 [ext_resource type="Script" uid="uid://dbrf7tttx37yo" path="res://Source/World/Player/PlayerLevelTracker.cs" id="3_fa24j"]
 [ext_resource type="Script" uid="uid://dtku1a2lphk6q" path="res://Source/Entity/ItemHolderComponent.cs" id="4_uvg65"]
 [ext_resource type="Script" uid="uid://du6gprxlmh0aq" path="res://Source/World/Player/PlayerCameraControl.cs" id="5_08lu3"]
+[ext_resource type="Script" uid="uid://08s0hmp6ji22" path="res://Source/World/Container/PlayerInventory.cs" id="5_fa24j"]
 [ext_resource type="Script" uid="uid://b8nqbyy5wdp7n" path="res://Source/World/Interaction/EntityInteractor3D.cs" id="6_jm42c"]
 [ext_resource type="Script" uid="uid://310qow0g6puj" path="res://Source/World/Player/PlayerMovementControl.cs" id="7_27qdj"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ubdh3"]
 
 [node name="Player" type="CharacterBody3D" unique_id=29700066]
+
+[node name="PlayerInventory" type="Node" parent="." unique_id=870606107 node_paths=PackedStringArray("_itemHolder")]
+script = ExtResource("5_fa24j")
+_itemHolder = NodePath("../ItemHolderComponent")
+_initialItems = Dictionary[String, int]({
+"Axe": 0,
+"Military:Ak47": 0
+})
+metadata/_custom_type_script = "uid://08s0hmp6ji22"
+
+[node name="LivingEntityAttributes" type="Node" parent="." unique_id=2113451799]
+script = ExtResource("2_fa24j")
+metadata/_custom_type_script = "uid://e6iyng3gw1m5"
 
 [node name="NetworkTransform" type="Node" parent="." unique_id=919208360 node_paths=PackedStringArray("_nodes")]
 script = ExtResource("1_ooe00")
@@ -27,10 +42,10 @@ script = ExtResource("3_fa24j")
 _trackNode = NodePath("..")
 metadata/_custom_type_script = "uid://dbrf7tttx37yo"
 
-[node name="ItemHolderComponent" type="Node" parent="." unique_id=2031150319 node_paths=PackedStringArray("EntityRoot")]
+[node name="ItemHolderComponent" type="Node" parent="." unique_id=2031150319 node_paths=PackedStringArray("EntityRoot", "Inventory")]
 script = ExtResource("4_uvg65")
 EntityRoot = NodePath("..")
-_initialItemName = "HumanMainHand"
+Inventory = NodePath("../PlayerInventory")
 metadata/_custom_type_script = "uid://dtku1a2lphk6q"
 
 [node name="Head" type="Node3D" parent="." unique_id=1602118586 node_paths=PackedStringArray("_body", "_camera")]

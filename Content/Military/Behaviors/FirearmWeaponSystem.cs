@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using ZCraft.Content.Base.Items.Components;
+using ZCraft.Source.Networking;
 using ZCraft.Source.World.Item;
 
 namespace ZCraft.Source.Content.Military.Behaviors;
@@ -15,10 +16,10 @@ public partial class FirearmWeaponSystem : IItemBehaviorSystem
         _firearmWeaponBehavior = firearmWeaponBehavior;
     }
 
-    public void OnReady(ItemBehaviorContext context)
+    public void OnReady(ItemBehaviorContext context, NetworkId networkId)
     {
     }
-    public void OnDestroy(ItemBehaviorContext context)
+    public void OnDestroy(ItemBehaviorContext context, NetworkId networkId)
     {
     }
 

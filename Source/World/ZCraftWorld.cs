@@ -4,7 +4,6 @@ using System.Data.Common;
 using System.Data.SqlTypes;
 using System.Threading.Channels;
 using Godot;
-using ZCraft.Source.Content;
 using ZCraft.Source.Entity;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
@@ -17,6 +16,9 @@ namespace ZCraft.Source;
 
 public partial class ZCraftWorld : Node
 {
+    public static Action<ZCraftWorld> GameWorldReadyEvent;
+    public static Action<ZCraftWorld> GameWorldDestroyingEvent;
+
 	[Export] private PackedScene _playerScene;
 	public event Action<PlayerProfile> PlayerConnected;
 	public event Action<PlayerProfile> PlayerDisconnected;
@@ -29,6 +31,8 @@ public partial class ZCraftWorld : Node
 	}
 	public override void _Ready()
 	{
+		GameWorldReadyEvent?.Invoke(this);
+
 		if (NetworkManager.IsServer)
 		{
 			ZCraftWorldDebug.ServerStartTimeStopWatch.Stop();
@@ -48,6 +52,11 @@ public partial class ZCraftWorld : Node
 
 
 	}
+
+    public override void _ExitTree()
+    {
+		GameWorldDestroyingEvent?.Invoke(this);
+    }
 
 	public override void _PhysicsProcess(double delta)
 	{

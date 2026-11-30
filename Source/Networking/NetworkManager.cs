@@ -27,6 +27,12 @@ namespace ZCraft.Source.Networking
         public NetworkTransport Transport { get; private set; }
 
         public static readonly List<int> Peers = new();
+        public static readonly HashSet<int> _peersHashSet = new();
+
+        public static bool IsPeerConnected(int peer)
+        {
+            return _peersHashSet.Contains(peer);
+        }
 
         public enum PacketHeader : byte
         {
@@ -79,11 +85,13 @@ namespace ZCraft.Source.Networking
         private void OnPeerConnected(long id)
         {
             Peers.Add((int)id);
+            _peersHashSet.Add((int)id);
         }
 
         private void OnPeerDisconnected(long id)
         {
             Peers.Remove((int)id);
+            _peersHashSet.Remove((int)id);
         }
 
         private void OnServerDisconnected()

@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using ZCraft.Content.Base.Events;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Scenes;
 using ZCraft.Source.Serialization;
@@ -13,23 +14,46 @@ public partial class PlayerComponent : Node, ILevelObject, INetworkReplicationOb
 {
 	[Export] public Node RootNode;
 
-    enum PacketType
-    {
-        Test,
-    }
+    private static PlayerComponent _local;
+
+    enum PacketType {}
 
     public Level Level;
-	
+
+    #nullable enable
+    public static PlayerComponent? GetLocal() => _local;
+    #nullable disable
+
 	public override void _Ready()
     {
+        PlayerEvents.PlayerSpawned?.Invoke(this);
+
         if (NetworkManager.IsServer)
         {
             SetProcessInput(false);
             return;
         }
+
         bool isAuth = IsMultiplayerAuthority();
         SetProcessInput(isAuth);
         SetProcess(isAuth);
+
+        if (isAuth)
+        {
+            _local = this;
+            PlayerEvents.LocalPlayerSpawned?.Invoke(this);
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsMultiplayerAuthority())
+        {
+            PlayerEvents.LocalPlayerDespawned?.Invoke(this);
+            _local = null;
+        }
+
+        PlayerEvents.PlayerDespawned?.Invoke(this);
     }
 
     public override void _Process(double delta)
@@ -82,23 +106,11 @@ public partial class PlayerComponent : Node, ILevelObject, INetworkReplicationOb
 
     public override void _Input(InputEvent @event)
     {
-        if (Input.IsActionJustPressed("pipi"))
-        {
-            BytePacker packer = BytePackerPool.Rent();
-            packer.WriteByte((byte)PacketType.Test);
-            NetworkReplicator.SendMessageToServer(this, packer);
-            BytePackerPool.Return(packer);
-        }
+
     }
 
     public void OnNetworkMessage(int fromPeer, BytePacker packer)
     {
-        PacketType packet = (PacketType)packer.ReadByte();
-        switch(packet)
-        {
-            case PacketType.Test:
-                new Explosion().SetStrength(1).Explode(Level, new Vector3(30, 0, 0));
-                break;
-        }
+
     }
 }

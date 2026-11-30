@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://3n3blq60j26h"]
+
+[ext_resource type="Theme" uid="uid://l1gxolo3d583" path="res://Themes/ZCraftTheme.tres" id="1_wjkvs"]
+[ext_resource type="Script" uid="uid://bxx3ve1r21nel" path="res://Content/Base/Interface/Inventory/Slot.cs" id="2_att2w"]
+
+[node name="Slot" type="Panel" unique_id=1209869474 node_paths=PackedStringArray("_iconTexture", "_quantityLabel")]
+offset_right = 92.0
+offset_bottom = 87.0
+mouse_filter = 2
+theme = ExtResource("1_wjkvs")
+script = ExtResource("2_att2w")
+_iconTexture = NodePath("Icon")
+_quantityLabel = NodePath("Quantity")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1100978538]
+texture_filter = 1
+texture_repeat = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.056
+anchor_top = 0.057000004
+anchor_right = 0.952
+anchor_bottom = 0.95400006
+offset_left = -0.037055492
+offset_top = 0.04099989
+offset_right = 0.013702393
+offset_bottom = 0.0019989014
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="Quantity" type="Label" parent="." unique_id=1327825840]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "64"
+horizontal_alignment = 2
+vertical_alignment = 2

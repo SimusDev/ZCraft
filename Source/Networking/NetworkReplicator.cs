@@ -165,13 +165,13 @@ public static class NetworkReplicator
 
     public static void SendMessageToPeers(List<int> peers, INetworkReplicationObject @object, BytePacker bytePacker, NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
     {
-        if (peers.Count < 1)
-            return;
-        
         if (!NetworkManager.IsServer)
         {
             throw new Exception("Only server can messages to peers");
         }
+
+        if (peers.Count < 1)
+            return;
 
         BytePacker packer = BytePackerPool.Rent();
 

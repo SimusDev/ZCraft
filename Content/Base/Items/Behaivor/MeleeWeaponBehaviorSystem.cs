@@ -33,19 +33,19 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
         BroadcastEvent,
     }
 
-    public void OnReady(ItemBehaviorContext context)
+    public void OnReady(ItemBehaviorContext context, NetworkId networkId)
     {
         _context = context;
         _cooldown = _context.ItemStack.GetTags().GetDouble("MeleeAttackCooldown");
         _damage = new(context.EntityRoot);
         _damage.WithItemStack(context.ItemStack);
-        NetworkReplicator.AddObject(this, context.NetworkId);
+        NetworkReplicator.AddObject(this, networkId);
         _interactor = NodeComposition.FindNodeInChildrenRecursive<EntityInteractor3D>(context.EntityRoot);
         if (_interactor == null)
             context.Active = false;
     }
 
-    public void OnDestroy(ItemBehaviorContext context)
+    public void OnDestroy(ItemBehaviorContext context, NetworkId networkId)
     {
         context.ItemStack.GetTags().SetDouble("MeleeAttackCooldown", _cooldown);
         _context = null;
@@ -108,10 +108,13 @@ public sealed class MeleeWeaponBehaviorSystem : IItemBehaviorSystem, INetworkRep
         
         BroadCastEvent();
 
-        BytePacker packerE = BytePackerPool.Rent();
-        packerE.WriteByte((byte)PacketType.BroadcastEvent);
-        _context.Network.ServerBroadcast(this, packerE);
-        BytePackerPool.Return(packerE);
+        if (_context.IsServer)
+        {
+            BytePacker packerE = BytePackerPool.Rent();
+            packerE.WriteByte((byte)PacketType.BroadcastEvent);
+            _context.Network.ServerBroadcast(this, packerE);
+            BytePackerPool.Return(packerE);
+        }
 
         GodotObject collider = _interactor.ForceGetCollider();
 

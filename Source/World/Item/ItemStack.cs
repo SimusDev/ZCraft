@@ -8,12 +8,34 @@ namespace ZCraft.Source.World.Item;
 
 public sealed class ItemStack
 {
+    public const int DefaultStackSize = 64; 
     private int _itemId;
+    private ushort _quantity = 1;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Item ResolveItem() => Registry.Items.GetById(_itemId);
 
     private TagCompound _tags = null;
+
+    public ItemStack SetQuantity(int quantity)
+    {
+        if (quantity < 1)
+            quantity = 1;
+        
+        _quantity = (ushort)quantity;
+        return this;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int GetQuantity() => (int)_quantity;
+
+    public ItemStack Copy()
+    {
+        ItemStack copy = new(ResolveItem());
+        if (_tags != null)
+            copy._tags = copy._tags.Copy();
+        return copy;
+    }
     
     public TagCompound GetTags()
     {
@@ -50,6 +72,25 @@ public sealed class ItemStack
         }
     }
 
+    public static bool CanStack(ItemStack first, ItemStack second)
+    {
+        Item firstItem = first.ResolveItem();
+        Item secondItem = second.ResolveItem();
+
+        if (!firstItem.Stackable)
+            return false;
+        
+        if (!secondItem.Stackable)
+            return false;
+
+        if (firstItem == secondItem)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     public static DroppedItem Drop(ItemStack item, Level level)
     {
         DroppedItem droppedItem = (DroppedItem)GD.Load<PackedScene>(DroppedItem.DroppedItemScenePath).Instantiate();
@@ -82,6 +123,7 @@ public sealed class ItemStack
         
         Item item = itemStack.ResolveItem();
         item.Serialize(packer);
+        packer.WriteUShort(itemStack._quantity);
 
         packer.WriteBool(itemStack._tags == null);
         if (itemStack._tags != null)
@@ -107,6 +149,8 @@ public sealed class ItemStack
         
         Item item = Item.Deserialize(packer);
         ItemStack itemStack = new ItemStack(item);
+
+        itemStack._quantity = packer.ReadUShort();
 
         bool hasNoTags = packer.ReadBool();
         if (hasNoTags == false)
@@ -146,8 +190,6 @@ public sealed class ItemStack
             return;
         
         //TODO: WORLD DESERIALIZATION
-        
-
     }
 
 
