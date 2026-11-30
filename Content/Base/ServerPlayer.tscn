@@ -3,12 +3,13 @@
 [ext_resource type="Script" uid="uid://bbh3wlyr6om1g" path="res://Source/World/Synchronizers/NetworkTransform.cs" id="1_ooe00"]
 [ext_resource type="Script" uid="uid://e6iyng3gw1m5" path="res://Source/Entity/LivingEntityAttributes.cs" id="2_fa24j"]
 [ext_resource type="Script" uid="uid://draa8cx16pv2g" path="res://Source/World/Player/PlayerComponent.cs" id="2_jh3ks"]
+[ext_resource type="Script" uid="uid://bbfov0aqve3tw" path="res://Source/Entity/Movement/LivingEntityMovementComponent.cs" id="2_uvg65"]
 [ext_resource type="Script" uid="uid://dbrf7tttx37yo" path="res://Source/World/Player/PlayerLevelTracker.cs" id="3_fa24j"]
 [ext_resource type="Script" uid="uid://dtku1a2lphk6q" path="res://Source/Entity/ItemHolderComponent.cs" id="4_uvg65"]
 [ext_resource type="Script" uid="uid://du6gprxlmh0aq" path="res://Source/World/Player/PlayerCameraControl.cs" id="5_08lu3"]
 [ext_resource type="Script" uid="uid://08s0hmp6ji22" path="res://Source/World/Container/PlayerInventory.cs" id="5_fa24j"]
 [ext_resource type="Script" uid="uid://b8nqbyy5wdp7n" path="res://Source/World/Interaction/EntityInteractor3D.cs" id="6_jm42c"]
-[ext_resource type="Script" uid="uid://310qow0g6puj" path="res://Source/World/Player/PlayerMovementControl.cs" id="7_27qdj"]
+[ext_resource type="Script" uid="uid://clc2askpo0b6v" path="res://Source/Entity/Movement/PlayerMovementComponent.cs" id="10_08lu3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ubdh3"]
 
@@ -23,13 +24,19 @@ _initialItems = Dictionary[String, int]({
 })
 metadata/_custom_type_script = "uid://08s0hmp6ji22"
 
+[node name="LivingEntityMovementComponent" type="Node" parent="." unique_id=1556889583 node_paths=PackedStringArray("_body")]
+script = ExtResource("2_uvg65")
+_body = NodePath("..")
+metadata/_custom_type_script = "uid://bbfov0aqve3tw"
+
 [node name="LivingEntityAttributes" type="Node" parent="." unique_id=2113451799]
 script = ExtResource("2_fa24j")
 metadata/_custom_type_script = "uid://e6iyng3gw1m5"
 
 [node name="NetworkTransform" type="Node" parent="." unique_id=919208360 node_paths=PackedStringArray("_nodes")]
 script = ExtResource("1_ooe00")
-_nodes = [NodePath(".."), NodePath("../Head/EntityCamera3D"), NodePath("../Head")]
+_serverAuth = false
+_nodes = [NodePath("../Head/EntityCamera3D"), NodePath("../Head")]
 metadata/_custom_type_script = "uid://bbh3wlyr6om1g"
 
 [node name="PlayerComponent" type="Node" parent="." unique_id=2012554868 node_paths=PackedStringArray("RootNode")]
@@ -67,11 +74,11 @@ Source = NodePath("../../..")
 _player = NodePath("../../../PlayerComponent")
 metadata/_custom_type_script = "uid://b8nqbyy5wdp7n"
 
-[node name="PlayerMovementControl" type="Node" parent="." unique_id=264336661 node_paths=PackedStringArray("_head", "_body")]
-script = ExtResource("7_27qdj")
-_head = NodePath("../Head")
-_body = NodePath("..")
-metadata/_custom_type_script = "uid://310qow0g6puj"
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=958679303]
 shape = SubResource("CapsuleShape3D_ubdh3")
+
+[node name="PlayerMovementComponent" type="Node" parent="." unique_id=78242161 node_paths=PackedStringArray("Movement", "DirectionReference")]
+script = ExtResource("10_08lu3")
+Movement = NodePath("../LivingEntityMovementComponent")
+DirectionReference = NodePath("../Head")
+metadata/_custom_type_script = "uid://clc2askpo0b6v"

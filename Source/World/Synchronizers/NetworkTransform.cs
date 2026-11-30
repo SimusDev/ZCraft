@@ -10,6 +10,7 @@ namespace ZCraft.Source.World.Synchronizers;
 [GlobalClass]
 public partial class NetworkTransform : Node, ILevelObject, INetworkReplicationObject, ITickable
 {
+	[Export] private bool _serverAuth = true;
 	[Export] private Godot.Collections.Array<Node3D> _nodes = new();
 	[Export] private double _tickRate = 0;
 	// Насколько клиент отстаёт от сервера (в тиках). Больше = плавнее, но больше лаг.
@@ -31,6 +32,9 @@ public partial class NetworkTransform : Node, ILevelObject, INetworkReplicationO
 
 	public override void _EnterTree()
 	{
+		if (_serverAuth)
+			SetMultiplayerAuthority(NetworkManager.ServerId, false);
+		
 		if (_tickRate <= 0) _tickRate = 32;
 		_tickInterval = 1.0 / _tickRate;
 
