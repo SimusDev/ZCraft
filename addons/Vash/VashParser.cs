@@ -117,6 +117,7 @@ public static class VashParser
         VashOutput.Println("[color=red]Shell commands are disabled in release builds.[/color]");
         return false;
 #else
+        // ненавижу
         bool isWindows = OS.GetName() == "Windows";
         string flag = isWindows ? "/c" : "-c";
         string shell = Shell;

@@ -13,6 +13,7 @@ public partial class VashCommandPrompt : LineEdit
 
     public override void _Ready()
     {
+        FocusMode = FocusModeEnum.All;
         TextSubmitted += OnTextSubmitted;
     }
 
@@ -34,6 +35,8 @@ public partial class VashCommandPrompt : LineEdit
         {
             EmitSignal(SignalName.CommandSubmitted, $"[color=red]Syntax error: unmatched quote or trailing backslash.[/color]");
         }
+
+        CallDeferred(Control.MethodName.GrabFocus);
     }
 
     
