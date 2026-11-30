@@ -6,8 +6,15 @@ public partial class Print_cmd : VashCommandExecution
 {
     public override void OnExecuted(VashCommandContext context)
     {
-        //if (context.Args.Count)
-        VashOutput.Println(context.Args[0]);
+        if (context.Argc == 0) return;
+
+        string resultText = "";
+        for (int i = 0; i < context.Argc; i++)
+        {
+            resultText += context.Argv[i] + " ";
+        }
+        
+        VashOutput.Print(resultText + "\n");
     }
 
 }

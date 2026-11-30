@@ -34,7 +34,7 @@ public static class VashParser
 
         try
         {
-            cmd.Execute(args);
+            cmd.Execute(args, argc - 1);
         }
         catch (Exception e)
         {
