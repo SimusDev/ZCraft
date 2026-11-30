@@ -11,24 +11,32 @@
 [sub_resource type="Resource" id="Resource_5708b"]
 script = ExtResource("2_5708b")
 Id = "clear"
+Description = "Clear VashOutput"
+Usage = "clear"
 ExecutionScript = ExtResource("3_5708b")
 metadata/_custom_type_script = "uid://d03mmrfboutiw"
 
 [sub_resource type="Resource" id="Resource_0ruo5"]
 script = ExtResource("2_5708b")
 Id = "print"
+Description = "Add message to VashOutput"
+Usage = "print [string]"
 ExecutionScript = ExtResource("4_0ruo5")
 metadata/_custom_type_script = "uid://d03mmrfboutiw"
 
 [sub_resource type="Resource" id="Resource_0el0h"]
 script = ExtResource("2_5708b")
 Id = "help"
+Description = "Get help"
+Usage = "help"
 ExecutionScript = ExtResource("5_0el0h")
 metadata/_custom_type_script = "uid://d03mmrfboutiw"
 
 [sub_resource type="Resource" id="Resource_vy644"]
 script = ExtResource("2_5708b")
 Id = "history"
+Description = "Get VashCommandPrompt history"
+Usage = "history"
 ExecutionScript = ExtResource("6_vy644")
 metadata/_custom_type_script = "uid://d03mmrfboutiw"
 

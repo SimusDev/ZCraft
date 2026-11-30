@@ -50,7 +50,6 @@ offset_bottom = -31.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_osqdr")
-metadata/_custom_type_script = "uid://b8xmcxc5yu5r0"
 
 [node name="VashCommandPrompt" type="LineEdit" parent="." unique_id=223964375]
 layout_mode = 1
@@ -65,4 +64,3 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_dn4jm")
 theme_override_styles/read_only = SubResource("StyleBoxFlat_ysdge")
 theme_override_styles/focus = SubResource("StyleBoxFlat_tvl3c")
 script = ExtResource("1_3g8ko")
-metadata/_custom_type_script = "uid://co6kgardp8hha"

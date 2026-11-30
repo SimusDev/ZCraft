@@ -15,6 +15,8 @@ public partial class VashBootstrap : Godot.Node
             return;
         }
 
+        VashParser.Shell = settings.Shell;
+
         VashCommandRegistry.Clear();
 
         int count = 0;

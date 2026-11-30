@@ -8,6 +8,10 @@ public static class VashCommandRegistry
 {
     private static readonly Dictionary<string, VashCommand> _idCmd
         = new(StringComparer.OrdinalIgnoreCase);
+    
+    public static Dictionary<string, VashCommand> Commands => _idCmd;
+    private static int _count = 0;
+    public static int Count => _count;
 
     public static bool Register(VashCommand command)
     {
@@ -20,6 +24,7 @@ public static class VashCommandRegistry
         }
 
         _idCmd[command.Id] = command;
+        _count++;
         return true;
     }
 
@@ -41,11 +46,19 @@ public static class VashCommandRegistry
 
     public static bool Unregister(string id)
     {
-        return id != null && _idCmd.Remove(id);
+        if (id == null) return false;
+        if (_idCmd.Remove(id))
+        {
+            _count--;
+            return true;
+        }
+        return false;
+
     }
 
     public static void Clear()
     {
         _idCmd.Clear();
+        _count = 0;
     }
 }
