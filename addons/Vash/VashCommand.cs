@@ -7,6 +7,7 @@ public partial class VashCommand : Resource
 {
     [Export] public string Id;
     [Export] public string Description;
+    [Export] public string Usage;
     [Export] public Script ExecutionScript;
 
     public void Execute(string[] argv, int argc)

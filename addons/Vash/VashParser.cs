@@ -5,6 +5,7 @@ namespace Vash;
 
 public static class VashParser
 {
+    public static string Shell = "";
     public static bool Execute(string input)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -116,12 +117,21 @@ public static class VashParser
         VashOutput.Println("[color=red]Shell commands are disabled in release builds.[/color]");
         return false;
 #else
+        // ненавижу
         bool isWindows = OS.GetName() == "Windows";
-        string shell = isWindows ? "cmd.exe" : "/bin/bash";
         string flag = isWindows ? "/c" : "-c";
+        string shell = Shell;
+        if (shell == "")
+        {
+            shell = isWindows ? "powershell" : "/bin/bash";
+        }
+
+        string finalCommand = isWindows 
+            ? $"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {command}" 
+            : command;
 
         var output = new Godot.Collections.Array();
-        int exit = OS.Execute(shell, new[] { flag, command }, output, readStderr: true, openConsole: false);
+        int exit = OS.Execute(shell, new[] { flag, finalCommand }, output, readStderr: true, openConsole: false);
 
         foreach (var line in output)
             VashOutput.Println(line.AsString());

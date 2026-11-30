@@ -14,6 +14,7 @@ public static class VashOutput
     public static event Action<string> MessageAdded;
 
     public static bool EchoGodot = true;
+    public static bool EchoMode = true;
 
     public static int LineCount
     {
