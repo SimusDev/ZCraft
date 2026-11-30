@@ -174,6 +174,16 @@ public partial class LivingEntityAttributes : Node, ILevelObject, INetworkReplic
         SetThirst(packer.ReadFloat());
     }
 
+    public override void _Ready()
+    {
+        if (!NetworkManager.IsServer)
+            return;
+        
+        _maxHealth = GetHealth();
+        _maxHunger = GetHunger();
+        _maxThirst = GetThirst();
+    }
+
     public override void _EnterTree()
     {
         if (_ticking && NetworkManager.IsServer)
@@ -206,11 +216,18 @@ public partial class LivingEntityAttributes : Node, ILevelObject, INetworkReplic
 
     public void SnapshotNetworkRead(BytePacker packer)
     {
+        _maxHealth = packer.ReadFloat();
+        _maxHunger = packer.ReadFloat();
+        _maxThirst = packer.ReadFloat();
         NetworkDeserialize(packer);
     }
 
     public void SnapshotNetworkWrite(BytePacker packer)
     {
+
+        packer.WriteFloat(_maxHealth);
+        packer.WriteFloat(_maxHunger);
+        packer.WriteFloat(_maxThirst);
         NetworkSerialize(packer);
     }
 

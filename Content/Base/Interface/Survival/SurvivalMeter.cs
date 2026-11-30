@@ -2,7 +2,7 @@
 
 using Godot;
 
-namespace ZCraft.AIGenerated;
+namespace ZCraft.Source.Content.Base.Interface.Survival;
 
 [Tool]
 public partial class SurvivalMeter : Range

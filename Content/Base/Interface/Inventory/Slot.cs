@@ -2,7 +2,7 @@ using Godot;
 using ZCraft.Content.Base.Items.Components;
 using ZCraft.Source.World.Item;
 
-namespace ZCraft.Content.Base.Interface.Inventory;
+namespace ZCraft.Source.Content.Base.Interface.Inventory;
 
 public partial class Slot : Control
 {

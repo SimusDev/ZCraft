@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://AIGenerated/UI/Survival/SurvivalMeter.cs" id="1_meter"]
-[ext_resource type="Texture2D" path="res://AIGenerated/UI/Survival/SurvivalIcons.png" id="2_icons"]
+[ext_resource type="Script" uid="uid://bml7e05ckxuxq" path="res://Content/Base/Interface/Survival/SurvivalMeter.cs" id="1_meter"]
+[ext_resource type="Texture2D" uid="uid://de8tnoe5l2wbr" path="res://Content/Base/Interface/Survival/SurvivalIcons.png" id="2_icons"]
 
 [sub_resource type="AtlasTexture" id="VitalIcon"]
 atlas = ExtResource("2_icons")

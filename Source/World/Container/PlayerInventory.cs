@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using ZCraft.Content.Base.Interface.Inventory;
 using ZCraft.Source.Entity;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
