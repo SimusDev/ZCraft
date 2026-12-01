@@ -69,6 +69,8 @@ public partial class PlayerClientVisual : Node3D, ITickable
         UpdateCharacterMotionAnims();
     }
 
+    // ХАРДКОД by simumbel🤣😂😂😁
+
     private void UpdateCharacterMotionAnims()
     {
         LivingEntityMovementComponent.MotionState state = _movement.GetMotionState();
