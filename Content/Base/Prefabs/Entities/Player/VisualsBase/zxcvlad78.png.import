@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://da4w1iocnt3r8"
-path="res://.godot/imported/ScoutClassic.png-0a96e3033db1f4bfcfa2875da90d74c0.ctex"
+uid="uid://d1u6yu1uckae4"
+path="res://.godot/imported/zxcvlad78.png-ae1efe00f5002fd2077a3d4c258b5c2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://AIGenerated/Player/ScoutClassic.png"
-dest_files=["res://.godot/imported/ScoutClassic.png-0a96e3033db1f4bfcfa2875da90d74c0.ctex"]
+source_file="res://Content/Base/Prefabs/Entities/Player/VisualsBase/zxcvlad78.png"
+dest_files=["res://.godot/imported/zxcvlad78.png-ae1efe00f5002fd2077a3d4c258b5c2d.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

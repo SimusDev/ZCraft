@@ -1,6 +1,7 @@
 #nullable enable
 
 using Godot;
+using ZCraft.Content.Base.Prefabs.Entities.Player.VisualsBase;
 
 namespace ZCraft.AIGenerated;
 

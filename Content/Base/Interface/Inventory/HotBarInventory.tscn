@@ -34,24 +34,6 @@ grow_vertical = 0
 mouse_filter = 2
 alignment = 1
 
-[node name="Slot" parent="HBoxContainer" unique_id=1209869474 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
-[node name="Slot2" parent="HBoxContainer" unique_id=1745818549 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
-[node name="Slot3" parent="HBoxContainer" unique_id=1276188786 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
-[node name="Slot4" parent="HBoxContainer" unique_id=1187558361 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
-[node name="Slot5" parent="HBoxContainer" unique_id=164559706 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
-[node name="Slot6" parent="HBoxContainer" unique_id=1161217167 instance=ExtResource("1_324dp")]
-layout_mode = 2
-
 [node name="PlayerAttributes" type="Control" parent="." unique_id=55023305]
 layout_mode = 1
 anchors_preset = 12

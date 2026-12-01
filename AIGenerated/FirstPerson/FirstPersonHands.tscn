@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://h7axjj0gyx4c"]
 
 [ext_resource type="Script" uid="uid://dkag0iqm7buup" path="res://AIGenerated/FirstPerson/FirstPersonHands.cs" id="1_31h87"]
-[ext_resource type="Texture2D" uid="uid://da4w1iocnt3r8" path="res://AIGenerated/Player/ScoutClassic.png" id="2_17pbi"]
-[ext_resource type="Texture2D" uid="uid://b5owwpmcc5cag" path="res://AIGenerated/Player/ScoutSlim.png" id="3_65886"]
+[ext_resource type="Texture2D" uid="uid://da4w1iocnt3r8" path="res://Content/Base/Prefabs/Entities/Player/VisualsBase/ScoutClassic.png" id="2_17pbi"]
+[ext_resource type="Texture2D" uid="uid://b5owwpmcc5cag" path="res://Content/Base/Prefabs/Entities/Player/VisualsBase/ScoutSlim.png" id="3_65886"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_rajvl"]
 resource_name = "Classic Hands"

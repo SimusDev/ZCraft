@@ -16,6 +16,7 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
     private const int RedundantInputs = 4;
     private const double InputTimeout = .25;
     private const int CommandBytes = 8 + 12 + 1;
+    private const float BodyYawStep = Mathf.Pi / short.MaxValue;
     private const int StateBytes = 8 + 8 + 12 + 16 + 12 + 1 + 1 + 1;
 
     [Export] private CharacterBody3D? _body;
@@ -39,9 +40,12 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
     public enum MotionState : byte { Idle, Walking, Running, Crouching, Lying }
 
     public readonly record struct MovementInput(Vector3 Direction, bool Run = false,
-        BodyState Posture = BodyState.Idle, bool Jump = false);
+        BodyState Posture = BodyState.Idle, bool Jump = false)
+    {
+        public float? BodyYaw { get; init; }
+    }
 
-    private enum Packet : byte { Input, State }
+    private enum Packet : byte { Input, State, InputWithYaw }
     private readonly record struct Command(ulong Sequence, MovementInput Input);
     private readonly record struct BodyFrame(Vector3 Position, Quaternion Rotation, Vector3 Velocity,
         BodyState Posture, MotionState Motion, bool Grounded);
@@ -53,6 +57,7 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
 
     // Опрашивается один раз за локальный тик. При коррекции повторяются сохранённые команды.
     public Func<MovementInput>? InputProvider { get; set; }
+    internal float? LocalBodyYaw { get; set; }
     public CharacterBody3D? Body => _body ?? GetParent() as CharacterBody3D;
     public BodyState GetBodyState() => _bodyState;
     public MotionState GetMotionState() => _motionState;
@@ -177,12 +182,15 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
 
     private MovementInput ReadLocalInput()
     {
+        float? yaw = NormalizeBodyYaw(LocalBodyYaw);
+        // Направление движения вычисляется уже относительно нового поворота тела.
+        ApplyBodyYaw(_body!, yaw);
         MovementInput input = InputProvider?.Invoke() ?? _localInput;
         input = input with { Jump = input.Jump || _jumpRequested };
         _jumpRequested = false;
         Vector3 direction = input.Direction.IsFinite() ? input.Direction.LimitLength() : Vector3.Zero;
         BodyState posture = input.Posture <= BodyState.Lying ? input.Posture : BodyState.Idle;
-        return input with { Direction = direction, Posture = posture };
+        return input with { Direction = direction, Posture = posture, BodyYaw = yaw ?? NormalizeBodyYaw(input.BodyYaw) };
     }
 
     private void Simulate(MovementInput input, float delta)
@@ -190,6 +198,7 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
         if (_body is not CharacterBody3D body)
             return;
 
+        ApplyBodyYaw(body, input.BodyYaw);
         TryChangePosture(input.Posture);
         bool floating = body.MotionMode == CharacterBody3D.MotionModeEnum.Floating;
         Vector3 up = body.UpDirection;
@@ -226,6 +235,25 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
                 _ => running ? MotionState.Running : MotionState.Walking,
             };
     }
+
+    private static void ApplyBodyYaw(CharacterBody3D body, float? yaw)
+    {
+        if (yaw is not float angle)
+            return;
+
+        Vector3 rotation = body.Rotation;
+        if (Mathf.IsEqualApprox(rotation.Y, angle))
+            return;
+
+        rotation.Y = angle;
+        body.Rotation = rotation;
+    }
+
+    private static float? NormalizeBodyYaw(float? yaw) => yaw is float angle && float.IsFinite(angle)
+        ? EncodeBodyYaw(angle) * BodyYawStep : null;
+
+    private static short EncodeBodyYaw(float yaw) =>
+        (short)Mathf.RoundToInt(Mathf.Wrap(yaw, -Mathf.Pi, Mathf.Pi) / BodyYawStep);
 
     private CollisionShape3D? ValidateCollider(CollisionShape3D? collider)
     {
@@ -334,15 +362,18 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
         var packer = BytePackerPool.Rent();
         try
         {
-            packer.WriteByte((byte)Packet.Input);
             byte count = 1;
+            bool withYaw = history[Slot(_localSequence)].Command.Input.BodyYaw.HasValue;
             while (count < RedundantInputs && (ulong)count < _localSequence)
             {
                 ulong previous = _localSequence - count;
-                if (history[Slot(previous)].Command.Sequence != previous)
+                Command previousCommand = history[Slot(previous)].Command;
+                if (previousCommand.Sequence != previous)
                     break;
+                withYaw |= previousCommand.Input.BodyYaw.HasValue;
                 count++;
             }
+            packer.WriteByte((byte)(withYaw ? Packet.InputWithYaw : Packet.Input));
             packer.WriteByte(count);
             for (int i = count - 1; i >= 0; i--)
             {
@@ -352,6 +383,8 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
                 packer.WriteVector3(command.Input.Direction);
                 packer.WriteByte((byte)((byte)command.Input.Posture |
                     (command.Input.Run ? 4 : 0) | (command.Input.Jump ? 8 : 0)));
+                if (withYaw)
+                    packer.WriteShort(command.Input.BodyYaw is float yaw ? EncodeBodyYaw(yaw) : short.MinValue);
             }
             _network!.ClientSend(this, packer, NetworkManager.NetChannel.Unreliable);
         }
@@ -361,13 +394,14 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
         }
     }
 
-    private void ReadInputs(BytePacker packer)
+    private void ReadInputs(BytePacker packer, bool withYaw)
     {
         if (packer.Remaining < 1)
             return;
 
         int count = packer.ReadByte();
-        if (count < 1 || count > RedundantInputs || packer.Remaining != count * CommandBytes)
+        int commandBytes = CommandBytes + (withYaw ? sizeof(short) : 0);
+        if (count < 1 || count > RedundantInputs || packer.Remaining != count * commandBytes)
             return;
 
         Command[] queue = _serverInputs ??= new Command[ServerInputWindow];
@@ -376,6 +410,7 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
             ulong sequence = packer.ReadULong();
             Vector3 direction = packer.ReadVector3();
             byte flags = packer.ReadByte();
+            short yaw = withYaw ? packer.ReadShort() : short.MinValue;
             int posture = flags & 3;
             if (sequence <= _acknowledged || flags > 15 || posture > (int)BodyState.Lying ||
                 !direction.IsFinite() || direction.LengthSquared() > 1.01f ||
@@ -386,8 +421,11 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
             if (queue[slot].Sequence >= sequence)
                 continue;
 
-            queue[slot] = new Command(sequence,
-                new MovementInput(direction.LimitLength(), (flags & 4) != 0, (BodyState)posture, (flags & 8) != 0));
+            var input = new MovementInput(direction.LimitLength(), (flags & 4) != 0, (BodyState)posture, (flags & 8) != 0)
+            {
+                BodyYaw = yaw == short.MinValue ? null : yaw * BodyYawStep,
+            };
+            queue[slot] = new Command(sequence, input);
             _latestInput = Math.Max(_latestInput, sequence);
         }
     }
@@ -400,10 +438,11 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
         var type = (Packet)packer.ReadByte();
         if (NetworkManager.IsServer)
         {
-            if (type == Packet.Input && fromPeer != NetworkManager.ServerId && fromPeer == GetMultiplayerAuthority())
+            if ((type is Packet.Input or Packet.InputWithYaw) &&
+                fromPeer != NetworkManager.ServerId && fromPeer == GetMultiplayerAuthority())
             {
                 RefreshInputAuthority();
-                ReadInputs(packer);
+                ReadInputs(packer, type == Packet.InputWithYaw);
             }
         }
         else if (type == Packet.State && fromPeer == NetworkManager.ServerId && packer.Remaining == StateBytes)

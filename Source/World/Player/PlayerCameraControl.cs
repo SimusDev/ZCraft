@@ -21,9 +21,11 @@ namespace ZCraft.Source.World.Player
 
         private bool _wasAuth = false;
         private float _standingHeight;
+        private float _bodyYaw;
 
         public override void _Ready()
         {
+            SetPhysicsProcess(false);
             if (NetworkManager.IsServer)
             {
                 SetProcessInput(false);
@@ -38,6 +40,7 @@ namespace ZCraft.Source.World.Player
             if (!isAuth)
                 return;
             
+            _bodyYaw = _body.Rotation.Y;
             _camera.MakeCurrent();
             if (_movement != null)
             {
@@ -56,7 +59,10 @@ namespace ZCraft.Source.World.Player
                 return;
 
             if (_movement != null)
+            {
+                _movement.LocalBodyYaw = null;
                 _movement.BodyStateChanged -= UpdateEyeHeight;
+            }
             InterfaceStack.Get().ActiveChanged -= UpdateCapturing;
             _wasAuth = false;
         }
@@ -90,19 +96,31 @@ namespace ZCraft.Source.World.Player
 
         public override void _Input(InputEvent @event)
         {
-            if (@event is InputEventMouseMotion mouse)
+            if (@event is not InputEventMouseMotion mouse)
+                return;
+
+            float sensitivity = _sensitivity * 0.0045f;
+            if (mouse.Relative.X != 0)
             {
-                float actualSens = _sensitivity * 0.0045f;
-                RotateY(-mouse.Relative.X * actualSens);
-
-                _camera.RotateX(-mouse.Relative.Y * actualSens);
-
-                _camera.Rotation = new Vector3(
-                    Mathf.Clamp(_camera.Rotation.X, Mathf.DegToRad(_minPitchDegrees), Mathf.DegToRad(_maxPitchDegrees)),
-                    _camera.Rotation.Y,
-                    _camera.Rotation.Z
-                    );
+                _bodyYaw = Mathf.Wrap(_bodyYaw - mouse.Relative.X * sensitivity, -Mathf.Pi, Mathf.Pi);
+                if (_movement != null)
+                    _movement.LocalBodyYaw = _bodyYaw;
+                else
+                    SetPhysicsProcess(true);
             }
+
+            Vector3 eyeRotation = _camera.Rotation;
+            eyeRotation.X = Mathf.Clamp(eyeRotation.X - mouse.Relative.Y * sensitivity,
+                Mathf.DegToRad(_minPitchDegrees), Mathf.DegToRad(_maxPitchDegrees));
+            _camera.Rotation = eyeRotation;
+        }
+
+        public override void _PhysicsProcess(double delta)
+        {
+            Vector3 rotation = _body.Rotation;
+            rotation.Y = _bodyYaw;
+            _body.Rotation = rotation;
+            SetPhysicsProcess(false);
         }
 
     }

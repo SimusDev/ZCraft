@@ -20,6 +20,8 @@ public partial class Slot : Control
 			return;
 		}
 
+		_quantityLabel.Text = itemStack.GetQuantity().ToString();
+
 		Item item = itemStack.ResolveItem();
 		var comps = item.GetClientComponents<UIIconLayerClientItemComponent>();
 		if (comps == null)
@@ -31,7 +33,6 @@ public partial class Slot : Control
 			_iconTexture.Modulate = comp.Color;
 		}
 
-		_quantityLabel.Text = itemStack.GetQuantity().ToString();
 	}
 
 	#nullable disable

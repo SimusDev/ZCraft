@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dkpvkmaa6y2ho"]
+
+[ext_resource type="Script" uid="uid://dgaj83lbeef2y" path="res://Content/Base/Prefabs/Entities/Player/PlayerClientVisual.cs" id="1_a0gve"]
+[ext_resource type="PackedScene" uid="uid://bihl4mn7ndoeo" path="res://Content/Base/Prefabs/Entities/Player/VisualsBase/BlockCharacter.tscn" id="1_ov0nk"]
+
+[node name="PlayerClientVisual" type="Node3D" unique_id=1527615926 node_paths=PackedStringArray("_blockCharacter")]
+script = ExtResource("1_a0gve")
+_blockCharacter = NodePath("BlockCharacter")
+
+[node name="BlockCharacter" parent="." unique_id=255376847 instance=ExtResource("1_ov0nk")]

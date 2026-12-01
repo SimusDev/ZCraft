@@ -3,7 +3,7 @@
 using Godot;
 using System;
 
-namespace ZCraft.AIGenerated;
+namespace ZCraft.Content.Base.Prefabs.Entities.Player.VisualsBase;
 
 public partial class UpperBodyPoseLayer : SkeletonModifier3D
 {

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5owwpmcc5cag"
-path="res://.godot/imported/ScoutSlim.png-d32d5aa8d5ce53c67d135797bf84da1f.ctex"
+uid="uid://da4w1iocnt3r8"
+path="res://.godot/imported/ScoutClassic.png-dfb4d7bca61e941a5d64572ebb3ff2e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://AIGenerated/Player/ScoutSlim.png"
-dest_files=["res://.godot/imported/ScoutSlim.png-d32d5aa8d5ce53c67d135797bf84da1f.ctex"]
+source_file="res://Content/Base/Prefabs/Entities/Player/VisualsBase/ScoutClassic.png"
+dest_files=["res://.godot/imported/ScoutClassic.png-dfb4d7bca61e941a5d64572ebb3ff2e4.ctex"]
 
 [params]
 

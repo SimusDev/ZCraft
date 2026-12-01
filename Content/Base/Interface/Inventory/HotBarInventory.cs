@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using ZCraft.Content.Base.Events;
 using ZCraft.Source.Content.Base.Interface.Survival;
 using ZCraft.Source.Entity;
@@ -21,6 +22,8 @@ public partial class HotBarInventory : Control
 
 	private PlayerInventory _inventoryRef;
 	private LivingEntityAttributes _attributesRef;
+
+	private Dictionary<int, Slot> _slotsRenderers = new();
 
     public override void _Ready()
 	{
@@ -55,13 +58,24 @@ public partial class HotBarInventory : Control
 		{
 			_inventoryRef.SlotItemStackChanged -= OnInventorySlotItemStackChanged;
 			_inventoryRef = null;
+			
+			foreach(var kvp in _slotsRenderers)
+			{
+				kvp.Value.QueueFree();
+			}
+
+			_slotsRenderers.Clear();
+
 		}
 
 	}
 
-    private void OnInventorySlotItemStackChanged(int obj)
+    private void OnInventorySlotItemStackChanged(int slotId)
 	{
-		
+		if (_slotsRenderers.TryGetValue(slotId, out Slot slot))
+		{
+			slot.UpdateRender(_inventoryRef.GetItemStack(slotId));
+		}
 	}
 
     private void OnLocalPlayerSpawned(PlayerComponent component)
@@ -93,9 +107,11 @@ public partial class HotBarInventory : Control
 		{
 			if (i == PlayerInventory.MaxHotbarSlots)
 				break;
-			
-						
 
+			Slot slot = _slotPackedScene.Instantiate<Slot>();
+			_slotsRenderers[i] = slot;
+			_slotsContainer.AddChild(slot);
+			slot.UpdateRender(_inventoryRef.GetItemStack(i));
 		}
 
 		_inventoryRef.SlotItemStackChanged += OnInventorySlotItemStackChanged;

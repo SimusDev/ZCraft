@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cjpk470a41ug"]
 
-[ext_resource type="PackedScene" uid="uid://bihl4mn7ndoeo" path="res://AIGenerated/Player/BlockCharacter.tscn" id="1_x3ilc"]
-[ext_resource type="Texture2D" uid="uid://d1u6yu1uckae4" path="res://AIGenerated/Player/zxcvlad78.png" id="2_mk1yg"]
+[ext_resource type="PackedScene" uid="uid://bihl4mn7ndoeo" path="res://Content/Base/Prefabs/Entities/Player/VisualsBase/BlockCharacter.tscn" id="1_x3ilc"]
+[ext_resource type="Texture2D" uid="uid://d1u6yu1uckae4" path="res://Content/Base/Prefabs/Entities/Player/VisualsBase/zxcvlad78.png" id="2_mk1yg"]
 
 [sub_resource type="Environment" id="Environment_5dgqf"]
 background_mode = 1
@@ -21,13 +21,13 @@ height = 0.115
 radial_segments = 8
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bxlex"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mk1yg"]
 albedo_texture = ExtResource("2_mk1yg")
 metallic_specular = 0.18
 roughness = 0.94
 texture_filter = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x3ilc"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bxlex"]
 transparency = 2
 alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
@@ -154,11 +154,10 @@ transform = Transform3D(0.9238795, 0, 0.38268346, 0, 1, 0, -0.38268346, 0, 0.923
 mesh = SubResource("CylinderMesh_yb64g")
 
 [node name="Character" parent="." unique_id=255376847 instance=ExtResource("1_x3ilc")]
-SkinTexture = ExtResource("2_mk1yg")
 
 [node name="Body" parent="Character/Skeleton3D" parent_id_path=PackedInt32Array(255376847, 758505688) index="0" unique_id=426601228]
-surface_material_override/0 = SubResource("StandardMaterial3D_bxlex")
-surface_material_override/1 = SubResource("StandardMaterial3D_x3ilc")
+surface_material_override/0 = SubResource("StandardMaterial3D_mk1yg")
+surface_material_override/1 = SubResource("StandardMaterial3D_bxlex")
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1666863111]
 transform = Transform3D(-0.904575, -0.15134476, 0.39854595, 0, 0.93486357, 0.35500726, -0.42631456, 0.3211307, -0.8456542, 1.4900001, 2.9099998, -5.29)

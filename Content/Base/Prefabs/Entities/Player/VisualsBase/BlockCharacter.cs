@@ -2,7 +2,7 @@
 
 using Godot;
 
-namespace ZCraft.AIGenerated;
+namespace ZCraft.Content.Base.Prefabs.Entities.Player.VisualsBase;
 
 [Tool]
 public partial class BlockCharacter : Node3D
@@ -18,6 +18,12 @@ public partial class BlockCharacter : Node3D
 	private MeshInstance3D? _body;
 	private StandardMaterial3D? _skinMaterial;
 	private StandardMaterial3D? _overlayMaterial;
+
+	[Export] private AnimationPlayer? _animationPlayer;
+	[Export] private SkeletonModifier3D? _upperBody;
+
+	public AnimationPlayer? GetAnimationPlayer() => _animationPlayer;
+	public UpperBodyPoseLayer? GetUpperBodyPoseLayer() => (UpperBodyPoseLayer?)_upperBody;
 
 	[Export]
 	public Texture2D? SkinTexture
