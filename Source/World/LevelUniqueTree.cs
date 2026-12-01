@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
@@ -9,77 +8,64 @@ namespace ZCraft.Source.World;
 
 public class LevelUniqueTree
 {
-    private Level _level = null;
-    private ulong _rootUniqueId;
-    public ulong RootUniqueId => _rootUniqueId;
-    public NetworkRegion NetworkRegion = null;
-    public Dictionary<ILevelObject, ulong> LevelObjectsId = null;
-    public List<ILevelObject> LevelObjects = null;
-    public LevelUniqueTree(Level level)
-    {
-        _level = level;
-        LevelObjectsId = new();
-        LevelObjects = new();
-    }
+    private Level _level;
+    public ulong RootUniqueId { get; }
+    public NetworkRegion NetworkRegion { get; private set; }
+    public Dictionary<ILevelObject, ulong> LevelObjectsId { get; } = new();
+    public List<ILevelObject> LevelObjects { get; } = new();
 
     public LevelUniqueTree(Level level, ulong rootUniqueId)
     {
         _level = level;
-        _rootUniqueId = rootUniqueId;
-        LevelObjectsId = new();
-        LevelObjects = new();
+        RootUniqueId = rootUniqueId;
     }
 
     public void CreateServer(Node tree, NetworkRegion networkRegion)
     {
         NetworkRegion = networkRegion;
-
-        for (int i = 0; i < tree.GetChildCount(); i++)
-        {
-            CreateServer(tree.GetChild(i), networkRegion);
-        }
-
-        if (tree is ILevelObject @object)
-        {
-            ulong uid = ZCraftWorld.GenerateUniqueId();
-            @object.LevelObjectCreate(_level, new NetworkId(uid), networkRegion);
-            LevelObjectsId[@object] = uid;
-            LevelObjects.Add(@object);
-        }
+        CollectObjects(tree);
+        foreach (var obj in LevelObjects)
+            Attach(obj, ZCraftWorld.GenerateUniqueId());
     }
 
     public void CreateClient(Node tree, NetworkRegion networkRegion)
     {
         NetworkRegion = networkRegion;
+        CollectObjects(tree);
+    }
 
-        for (int i = 0; i < tree.GetChildCount(); i++)
-        {
-            CreateClient(tree.GetChild(i), networkRegion);
-        }
+    private void CollectObjects(Node node)
+    {
+        for (int i = 0; i < node.GetChildCount(); i++)
+            CollectObjects(node.GetChild(i));
+        if (node is ILevelObject obj)
+            LevelObjects.Add(obj);
+    }
 
-        if (tree is ILevelObject @object)
-        {
-            LevelObjects.Add(@object);
-        }
+    private void Attach(ILevelObject obj, ulong uid)
+    {
+        obj.LevelObjectCreate(_level, new NetworkId(uid), NetworkRegion);
+        LevelObjectsId.Add(obj, uid);
+        NetworkReplicator.AttachVisibility(obj, NetworkRegion);
     }
 
     public void Destroy()
     {
-        foreach(ILevelObject obj in LevelObjects)
+        foreach (var obj in LevelObjectsId.Keys)
         {
+            NetworkReplicator.DetachVisibility(obj);
             obj.LevelObjectDestroy(_level);
         }
-        
+        LevelObjectsId.Clear();
+        LevelObjects.Clear();
         _level = null;
         NetworkRegion = null;
-        LevelObjectsId = null;
     }
 
     public void SnapshotSerialize(BytePacker packer)
     {
         packer.WriteVarInt(LevelObjects.Count);
-
-        foreach(ILevelObject obj in LevelObjects)
+        foreach (var obj in LevelObjects)
         {
             packer.WriteULong(LevelObjectsId[obj]);
             obj.SnapshotNetworkWrite(packer);
@@ -89,16 +75,15 @@ public class LevelUniqueTree
     public void SnapshotDeserialize(Node tree, BytePacker packer)
     {
         int count = packer.ReadVarInt();
+        if (count < 0 || count > LevelObjects.Count)
+            throw new InvalidOperationException($"Состав сетевых компонентов не совпадает для {tree.SceneFilePath}.");
 
-        for(int i = 0; i < count; i++)
+        // У клиентского префаба могут быть свои компоненты после серверных.
+        for (int i = 0; i < count; i++)
         {
-            ulong uid = packer.ReadULong();
-
-            ILevelObject obj = LevelObjects[i];
-
-            obj.LevelObjectCreate(_level, new NetworkId(uid), NetworkRegion);
+            var obj = LevelObjects[i];
+            Attach(obj, packer.ReadULong());
             obj.SnapshotNetworkRead(packer);
         }
     }
-
 }

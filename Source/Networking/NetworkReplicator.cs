@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Godot;
 using ZCraft.Source.Serialization;
+using ZCraft.Source.World;
 
 namespace ZCraft.Source.Networking;
 
@@ -92,6 +93,7 @@ public static class NetworkReplicator
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveObject(INetworkReplicationObject @object)
     {
+        _visibilityRegions.Remove(@object);
         if (_idByObjects.TryGetValue(@object, out var networkId))
         {
             _idByObjects.Remove(@object);
@@ -99,152 +101,167 @@ public static class NetworkReplicator
         }
     }
 
-    internal static void OnObjectMessagePacket(int fromPeer, BytePacker packer)
+    private static readonly Dictionary<INetworkReplicationObject, NetworkRegion> _visibilityRegions = new();
+    private static readonly Dictionary<ulong, Level> _pendingReplicas = new();
+
+    internal static void TrackPendingReplica(ulong visibility, Level level) => _pendingReplicas.Add(visibility, level);
+    internal static void UntrackPendingReplica(ulong visibility) => _pendingReplicas.Remove(visibility);
+
+    internal static void AttachVisibility(ILevelObject levelObject, NetworkRegion region)
     {
-        NetworkId.TypeEnum netIdType = (NetworkId.TypeEnum)packer.ReadByte();
-        ulong Id = packer.ReadVarULong();
-        int bytesLength = packer.ReadVarInt();
-
-        NetworkId netId = new(netIdType, Id);
-
-        if (bytesLength <= 0 || bytesLength > packer.Remaining)
-            throw new InvalidOperationException(
-                $"Invalid payload length: {bytesLength}, remaining: {packer.Remaining}");
-
-        
-        INetworkReplicationObject? @object = TryGetObjectByNetworkId(netId);
-
-        if (@object != null)
-        {
-            @object.OnNetworkMessage(fromPeer, packer);
-        }
-
-        #if DEBUG
-        else
-        {
-            GD.PushError($"Failed to deliver message. INetworkReplicationObject by (ID: {netId}) was not found on your registry.");
-        }
-        #endif
+        if (region.UsesVisibility && levelObject is INetworkReplicationObject replica)
+            _visibilityRegions[replica] = region;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void SendMessageToServer(INetworkReplicationObject @object, BytePacker bytePacker, NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
+    internal static void DetachVisibility(ILevelObject levelObject)
     {
-        if (NetworkManager.IsServer)
-        {
-            return;
-        }
-        
-        BytePacker packer = BytePackerPool.Rent();
-
-        try
-        {
-            SerializeMessage(@object, packer, bytePacker);
-
-            NetworkManager.Instance.SendPacketToPeer(
-            NetworkManager.ServerId,
-            packer.WrittenSpan,
-            NetworkManager.NetChannelToMultiplayerTransferMode(channel),
-            (int)channel
-            );
-        }
-
-        catch(Exception e)
-        {
-            GD.PushError($"SendMessageToServer failed: {e.Message}");
-        }
-
-        finally
-        {
-            BytePackerPool.Return(packer);
-        }
-
+        if (levelObject is INetworkReplicationObject replica)
+            _visibilityRegions.Remove(replica);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-
-    public static void SendMessageToPeers(List<int> peers, INetworkReplicationObject @object, BytePacker bytePacker, NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
+    internal static void OnObjectMessagePacket(int fromPeer, BytePacker packer, bool scoped = false, bool reliable = false)
     {
-        if (!NetworkManager.IsServer)
-        {
-            throw new Exception("Only server can messages to peers");
-        }
+        var type = (NetworkId.TypeEnum)packer.ReadByte();
+        var id = new NetworkId(type, packer.ReadVarULong());
+        ulong visibility = scoped ? packer.ReadVarULong() : 0;
+        int length = packer.ReadVarInt();
+        if (length <= 0 || length > packer.Remaining || scoped && length != packer.Remaining)
+            throw new InvalidOperationException($"Invalid payload length: {length}, remaining: {packer.Remaining}");
 
-        if (peers.Count < 1)
+        if (scoped && reliable && !NetworkManager.IsServer && fromPeer == NetworkManager.ServerId &&
+            _pendingReplicas.TryGetValue(visibility, out var level) &&
+            level.QueuePendingReplicaMessage(visibility, id, packer.RemainingSpan))
             return;
 
-        BytePacker packer = BytePackerPool.Rent();
-
-        try
-        {
-            SerializeMessage(@object, packer, bytePacker);
-
-            foreach(int peer in peers)
-            {
-                NetworkManager.Instance.SendPacketToPeer(
-                peer,
-                packer.WrittenSpan,
-                NetworkManager.NetChannelToMultiplayerTransferMode(channel),
-                (int)channel
-                );
-            }
-        }
-
-        catch(Exception e)
-        {
-            GD.PushError($"SendMessageToPeers failed: {e.Message}");
-        }
-
-        finally
-        {
-            BytePackerPool.Return(packer);
-        }
+        DeliverObjectMessage(fromPeer, id, visibility, scoped, packer);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void SendMessageToPeer(int peer, INetworkReplicationObject @object, BytePacker bytePacker, NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
+    internal static void DeliverPendingReplicaMessage(NetworkId id, ulong visibility, BytePacker packer) =>
+        DeliverObjectMessage(NetworkManager.ServerId, id, visibility, scoped: true, packer);
+
+    private static void DeliverObjectMessage(int fromPeer, NetworkId id, ulong visibility, bool scoped, BytePacker packer)
+    {
+        var target = TryGetObjectByNetworkId(id);
+        if (target == null)
+        {
+#if DEBUG
+            if (!scoped)
+                GD.PushError($"Failed to deliver message. INetworkReplicationObject by (ID: {id}) was not found on your registry.");
+#endif
+            return;
+        }
+
+        if (_visibilityRegions.TryGetValue(target, out var region))
+        {
+            if (!scoped || !region.TryGetVisibility(fromPeer, out ulong current) || visibility != current)
+                return;
+        }
+        else if (scoped)
+            return;
+
+        target.OnNetworkMessage(fromPeer, packer);
+    }
+
+    public static void SendMessageToServer(INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable) =>
+        TrySendMessageToServer(@object, message, channel);
+
+    internal static bool TrySendMessageToServer(INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable) =>
+        !NetworkManager.IsServer && TryQueueMessage(NetworkManager.ServerId, @object, message, channel);
+
+    public static void SendMessageToPeers(List<int> peers, INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
     {
         if (!NetworkManager.IsServer)
+            throw new InvalidOperationException("Only a server can send messages to peers.");
+        if (peers == null || peers.Count == 0)
+            return;
+
+        if (_visibilityRegions.ContainsKey(@object))
         {
-            throw new Exception("Only server can messages to peers");
+            foreach (int peer in peers)
+                TryQueueMessage(peer, @object, message, channel);
+            return;
         }
 
-        BytePacker packer = BytePackerPool.Rent();
-
+        var packet = BytePackerPool.Rent();
         try
         {
-            SerializeMessage(@object, packer, bytePacker);
-
-            NetworkManager.Instance.SendPacketToPeer(
-            peer,
-            packer.WrittenSpan,
-            NetworkManager.NetChannelToMultiplayerTransferMode(channel),
-            (int)channel
-            );
+            SerializeMessage(@object, packet, message, 0, channel);
+            foreach (int peer in peers)
+                SendPacket(peer, packet, channel);
         }
-
-        catch(Exception e)
+        catch (Exception error)
         {
-            GD.PushError($"SendMessageToPeers failed: {e.Message}");
+            GD.PushError($"SendMessageToPeers failed: {error.Message}");
         }
-
         finally
         {
-            BytePackerPool.Return(packer);
+            BytePackerPool.Return(packet);
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void SerializeMessage(INetworkReplicationObject @object, BytePacker packer, BytePacker message)
-    {
-        NetworkId netId = GetObjectNetworkId(@object);
+    public static void SendMessageToPeer(int peer, INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable) =>
+        TrySendMessageToPeer(peer, @object, message, channel);
 
-        packer.WriteByte((byte)NetworkManager.PacketHeader.NetworkObjectMessage);
-        packer.WriteByte((byte)netId.Type);
-        packer.WriteVarULong(netId.Value);
-        packer.WriteVarInt(message.Length);
-        packer.WriteBytes(message.WrittenSpan);
+    internal static bool TrySendMessageToPeer(int peer, INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel = NetworkManager.NetChannel.Reliable)
+    {
+        if (!NetworkManager.IsServer)
+            throw new InvalidOperationException("Only a server can send messages to peers.");
+        return TryQueueMessage(peer, @object, message, channel);
     }
 
+    private static bool TryQueueMessage(int peer, INetworkReplicationObject @object, BytePacker message,
+        NetworkManager.NetChannel channel)
+    {
+        ulong visibility = 0;
+        if (_visibilityRegions.TryGetValue(@object, out var region) &&
+            !region.TryGetVisibility(peer, out visibility, requireReady: NetworkManager.IsServer &&
+                NetworkManager.NetChannelToMultiplayerTransferMode(channel) != MultiplayerPeer.TransferModeEnum.Reliable))
+            return false;
 
+        var packet = BytePackerPool.Rent();
+        try
+        {
+            SerializeMessage(@object, packet, message, visibility, channel);
+            SendPacket(peer, packet, channel);
+            return true;
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"SendMessageToPeer({peer}) failed: {error.Message}");
+            return false;
+        }
+        finally
+        {
+            BytePackerPool.Return(packet);
+        }
+    }
+
+    private static void SendPacket(int peer, BytePacker packet, NetworkManager.NetChannel channel)
+    {
+        NetworkManager.Instance.SendPacketToPeer(peer, packet.WrittenSpan,
+            NetworkManager.NetChannelToMultiplayerTransferMode(channel), (int)channel);
+    }
+
+    private static void SerializeMessage(INetworkReplicationObject @object, BytePacker packet, BytePacker message,
+        ulong visibility, NetworkManager.NetChannel channel)
+    {
+        NetworkId id = GetObjectNetworkId(@object);
+        var header = NetworkManager.PacketHeader.NetworkObjectMessage;
+        if (visibility != 0)
+            header = NetworkManager.NetChannelToMultiplayerTransferMode(channel) == MultiplayerPeer.TransferModeEnum.Reliable
+                ? NetworkManager.PacketHeader.ScopedReliableNetworkObjectMessage
+                : NetworkManager.PacketHeader.ScopedNetworkObjectMessage;
+        packet.WriteByte((byte)header);
+        packet.WriteByte((byte)id.Type);
+        packet.WriteVarULong(id.Value);
+        if (visibility != 0)
+            packet.WriteVarULong(visibility);
+        packet.WriteVarInt(message.Length);
+        packet.WriteBytes(message.WrittenSpan);
+    }
 }

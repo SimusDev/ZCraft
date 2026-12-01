@@ -15,6 +15,7 @@
 | C#-проект | `ZCraft.csproj` (`Godot.NET.Sdk/4.7.2`, `net8.0`, сборка `ZCraft`) |
 | Автозагрузки | `NetworkManager`, `InterfaceStack` |
 | Сцены | `Scenes/World.tscn`, `Scenes/MainMenu.tscn`, `Scenes/SetupWorldAndContent.tscn` |
+| Область интереса и стриминг сетевых префабов | `Source/World/Level.cs`, `Source/World/Level.Interest.cs`, `Source/World/Level.Streaming.cs`, `PlayerLevelTracker` |
 | Контент | `Content/` (модели `.tscn`, `ART_STYLE.md`) |
 | GDScript | нет, всё на C# |
 

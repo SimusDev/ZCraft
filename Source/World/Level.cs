@@ -1,382 +1,334 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Diagnostics.Contracts;
-using System.Linq;
-using System.Net.NetworkInformation;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using ZCraft.Source.Networking;
 using ZCraft.Source.Serialization;
-using ZCraft.Source.World.Item;
+using ZCraft.Source.World.Player;
 
 namespace ZCraft.Source.World;
 
 public partial class Level : Node3D, INetworkReplicationObject
 {
-	
-	public Level() {}
-
 	public const int ChunkSize = 32;
-	
+
 	[Export] public bool Debug = true;
-	[Export] public int RenderDistance = 4;   
+	[Export(PropertyHint.Range, "1,16,1")] public int RenderDistance = 4;
+	[Export(PropertyHint.Range, "0,4,0.25")] public float InterestUnloadMargin = 1;
+	[ExportGroup("Interest Streaming")]
+	[Export(PropertyHint.Range, "0.1,50,0.1,or_greater")] public double ServerInterestBudgetMs = 2;
+	[Export(PropertyHint.Range, "0.1,50,0.1,or_greater")] public double ClientInterestBudgetMs = 2;
+	[Export(PropertyHint.Range, "64,16384,64")] public int InterestWindowKiB = 2048;
+
 	public readonly List<int> PeerVisibility = new();
-	public List<Player.PlayerLevelTracker> PlayerTrackers => _playerTrackers;
-
-	private List<Player.PlayerLevelTracker> _playerTrackers = new();
-
-	private string _savePath;
-
-	private static List<Level> _all = new();
-	public static List<Level> All => _all;
+	public List<PlayerLevelTracker> PlayerTrackers => _playerTrackers;
 	public List<int> OnlinePlayerPeers => _onlinePlayersPeers;
-
-	private readonly List<Node> _childEnteredTreeUniqueRootsQueue = new();
-	private readonly Dictionary<string, long> _sceneFilePathCache = new();
-	private readonly Dictionary<long, PackedScene> _packedSceneCache = new();
-	private readonly Dictionary<Node, LevelUniqueTree> _rootUniqueIdenteriers = new();
-	private readonly Dictionary<ulong, Node> _clientRootUniqueNodes = new();
-	private List<int> _onlinePlayersPeers = new();
-	private readonly NetworkRegion _clientNetworkRegion = new();
-
+	public static List<Level> All { get; } = new();
 	public static Level ClientLocalLevel;
 
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public long CacheSceneFileAndGetUID(string sceneFilePath)
-	{
-		if (_sceneFilePathCache.TryGetValue(sceneFilePath, out long id))
-			return id;
-		
-		id = ResourceUid.TextToId(ResourceUid.PathToUid(sceneFilePath));
-		_sceneFilePathCache[sceneFilePath] = id;
-		return id;
-	}
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public PackedScene CacheUIDAndGetPackedScene(long sceneUID)
-	{
-		if (_packedSceneCache.TryGetValue(sceneUID, out PackedScene packedScene))
-			return packedScene;
-		
-		packedScene = GD.Load<PackedScene>(ResourceUid.GetIdPath(sceneUID));
-		_packedSceneCache[sceneUID] = packedScene;
-		return packedScene;
-	}
+	private readonly List<PlayerLevelTracker> _playerTrackers = new();
+	private readonly List<int> _onlinePlayersPeers = new();
+	private readonly Dictionary<string, long> _sceneFilePathCache = new();
+	private readonly Dictionary<long, PackedScene> _packedSceneCache = new();
+	private readonly Dictionary<Node, LevelUniqueTree> _replicatedTrees = new();
+	private readonly Dictionary<ulong, Node> _clientRoots = new();
+	private bool _serverSide;
+	private string _savePath;
 
 	private enum PacketHeader : byte
 	{
-		ObjectsRequest,
-		ObjectRecieve,
-		ObjectRemove,
+		ObjectsRequest = 0,
+		ObjectRemove = 2,
+		ObjectAppear = 3,
+		AppearancesConsumed = 4,
+	}
+
+	public long CacheSceneFileAndGetUID(string sceneFilePath)
+	{
+		if (!_sceneFilePathCache.TryGetValue(sceneFilePath, out long id))
+		{
+			id = ResourceLoader.GetResourceUid(sceneFilePath);
+			_sceneFilePathCache.Add(sceneFilePath, id);
+		}
+		return id;
+	}
+
+	public PackedScene CacheUIDAndGetPackedScene(long sceneUid)
+	{
+		if (sceneUid < 0 || !ResourceUid.HasId(sceneUid))
+			return null;
+
+		if (!_packedSceneCache.TryGetValue(sceneUid, out PackedScene scene))
+		{
+			scene = GD.Load<PackedScene>(ResourceUid.GetIdPath(sceneUid));
+			if (scene != null)
+				_packedSceneCache.Add(sceneUid, scene);
+		}
+		return scene;
 	}
 
 	public string GenerateRuntimeSavePath()
 	{
-		string executablePath;
-		string levelPath;
-
-		if (OS.HasFeature("editor"))
-		{
-			executablePath = $"res://.world";
-		}
-
-		else
-		{
-			executablePath = OS.GetExecutablePath().PathJoin(".world");
-		}
-
-		levelPath = executablePath.PathJoin(Name);
-
+		string basePath = OS.HasFeature("editor") ? "res://.world" : OS.GetExecutablePath().PathJoin(".world");
+		string levelPath = basePath.PathJoin(Name);
 		DirAccess.MakeDirRecursiveAbsolute(levelPath);
-
 		return levelPath;
 	}
 
-    public override void _EnterTree()
+	public override void _EnterTree()
 	{
-		_all.Add(this);
+		_serverSide = NetworkManager.IsServer;
+		All.Add(this);
 		NetworkReplicator.AddObject(this, new NetworkId(GetPath()));
-	}
-
-    public override void _ExitTree()
-	{
-		_all.Remove(this);
-		NetworkReplicator.RemoveObject(this);
+		ChildExitingTree += OnChildExitingTree;
+		if (_serverSide)
+		{
+			ChildEnteredTree += OnChildEnteredTree;
+			Multiplayer.PeerDisconnected += OnPeerDisconnected;
+		}
 	}
 
 	public override void _Ready()
 	{
-		if (NetworkManager.IsServer)
+		if (_serverSide)
 		{
 			_savePath = GenerateRuntimeSavePath();
-			ChildEnteredTree += OnChildEnteredTree;
-			ChildExitingTree += OnChildExitingTree;
-			GenerateMapServer();
-
-			Multiplayer.PeerDisconnected += OnPeerDisconnected;
+			foreach (Node child in GetChildren())
+				OnChildEnteredTree(child);
+			return;
 		}
 
-		else
+		SetPhysicsProcess(false);
+		ClientLocalLevel = this;
+		var packer = BytePackerPool.Rent();
+		try
 		{
-			ChildExitingTree += OnChildExitingTreeClient;
-			ClientLocalLevel = this;
-			BytePacker packer = BytePackerPool.Rent();
 			packer.WriteByte((byte)PacketHeader.ObjectsRequest);
 			NetworkReplicator.SendMessageToServer(this, packer);
 		}
-	}
-
-    private void OnPeerDisconnected(long id)
-    {
-        _onlinePlayersPeers.Remove((int)id);
-    }
-
-    private void GenerateMapServer()
-	{
-		var sw = System.Diagnostics.Stopwatch.StartNew();
-
-		for (int i = 0; i < GetChildCount(); i++)
+		finally
 		{
-			Node child = GetChild(i);
-			if (IsRootTreeSerializable(child))
-				TryGenerateUniqueNodeTreeServer(child);
-		}
-
-		sw.Stop();
-	}
-
-	private void OnChildExtitingTreeTryCleanUp(Node node)
-	{
-		if (!IsRootTreeSerializable(node))
-			return;
-
-		bool queuedForDeletion = IsNodeTreeQueuedForDeletion(node);
-
-		if (_rootUniqueIdenteriers.TryGetValue(node, out LevelUniqueTree tree))
-		{
-			SerializeUniqueRootDeletionAndSend(tree, NetworkManager.Peers);
-
-			if (queuedForDeletion)
-			{
-				ZCraftWorldDebug.UniqueNodeRoots--;
-				_rootUniqueIdenteriers.Remove(node);
-				tree.Destroy();
-			}
+			BytePackerPool.Return(packer);
 		}
 	}
 
-    private void OnChildExitingTree(Node node)
+	public override void _ExitTree()
 	{
-		OnChildExtitingTreeTryCleanUp(node);
-	}
-
-	private void OnChildExitingTreeClient(Node node)
-	{
-		OnChildExtitingTreeTryCleanUp(node);
+		ChildExitingTree -= OnChildExitingTree;
+		if (_serverSide)
+		{
+			ChildEnteredTree -= OnChildEnteredTree;
+			Multiplayer.PeerDisconnected -= OnPeerDisconnected;
+			ClearInterest();
+		}
+		else
+			ClearClientStreaming();
+		if (ClientLocalLevel == this)
+			ClientLocalLevel = null;
+		All.Remove(this);
+		NetworkReplicator.RemoveObject(this);
 	}
 
 	private void OnChildEnteredTree(Node node)
 	{
-		if (!IsRootTreeSerializable(node))
+		if (!IsRootTreeSerializable(node) || _replicatedTrees.ContainsKey(node))
 			return;
-		
-		TryGenerateUniqueNodeTreeServer(node);
 
-		_childEnteredTreeUniqueRootsQueue.Add(node);
-
-		// if (!NetworkReplicator.IsPackedSceneCanBeReplicated(node.SceneFilePath))
-		// 	return;
-		
-	}
-
-	private void TryGenerateUniqueNodeTreeServer(Node node)
-	{
-		if (!_rootUniqueIdenteriers.TryGetValue(node, out LevelUniqueTree tree))
+		var tree = new LevelUniqueTree(this, ZCraftWorld.GenerateUniqueId());
+		try
 		{
-			ZCraftWorldDebug.UniqueNodeRoots++;
-			tree = new LevelUniqueTree(this, ZCraftWorld.GenerateUniqueId());
-			tree.CreateServer(node, new(NetworkManager.Peers));
-
+			// Компоненты, включая инвентарь, получают регион до своего _Ready.
+			tree.CreateServer(node, NetworkRegion.CreateVisibilityRegion());
 			node.Name = tree.RootUniqueId.ToString();
-			_rootUniqueIdenteriers[node] = tree;
+			_replicatedTrees.Add(node, tree);
+			_pendingRoots.Add(node);
+			ZCraftWorldDebug.UniqueNodeRoots++;
 		}
-	}
-	private void SendAllObjectsToPeer(int toPeer)
-	{
-		Stopwatch stopwatch = new();
-
-		List<int> peers = new(1);
-		peers.Add(toPeer);
-
-		foreach(var pair in _rootUniqueIdenteriers)
+		catch
 		{
-			SerializeUniqueRootAndSend(pair.Key, pair.Value, peers);
+			tree.Destroy();
+			throw;
 		}
 	}
 
-    public override void _Process(double delta)
+	private void OnChildExitingTree(Node node)
 	{
-		int count = _childEnteredTreeUniqueRootsQueue.Count;
-		for (int i = 0; i < count; i++)
-		{
-			Node node = _childEnteredTreeUniqueRootsQueue[i];
-
-			if (!IsInstanceValid(node))
-				continue;
-			
-			LevelUniqueTree tree = _rootUniqueIdenteriers[node];
-			SerializeUniqueRootAndSend(node, tree, NetworkManager.Peers);
-		}
-
-		_childEnteredTreeUniqueRootsQueue.RemoveRange(0, count);
-
-	}
-
-	private void SerializeUniqueRootAndSend(Node node, LevelUniqueTree tree, List<int> peers)
-	{
-		BytePacker bytePacker = BytePackerPool.Rent();
-		bytePacker.WriteByte((byte)PacketHeader.ObjectRecieve);
-
-		long sceneId = CacheSceneFileAndGetUID(node.SceneFilePath);
-		bytePacker.WriteLong(sceneId);
-
-		bytePacker.WriteULong(tree.RootUniqueId);
-
-		if (node is Node3D node3d)
-		{
-			bytePacker.WriteBool(true);
-			bytePacker.WriteVector3(node3d.Position);
-			bytePacker.WriteVector3(node3d.Rotation);
-		}
-
-		else
-		{
-			bytePacker.WriteBool(false);
-		}
-
-		tree.SnapshotSerialize(bytePacker);
-
-		NetworkReplicator.SendMessageToPeers(peers, this, bytePacker);
-
-		BytePackerPool.Return(bytePacker);
-	}
-
-	private void SerializeUniqueRootDeletionAndSend(LevelUniqueTree tree, List<int> peers)
-	{
-		if (!NetworkManager.IsServer)
+		_pendingRoots.Remove(node);
+		if (!_replicatedTrees.Remove(node, out var tree))
 			return;
-		
-		BytePacker bytePacker = BytePackerPool.Rent();
-		bytePacker.WriteByte((byte)PacketHeader.ObjectRemove);
-		bytePacker.WriteULong(tree.RootUniqueId);
 
-		NetworkReplicator.SendMessageToPeers(peers, this, bytePacker);
-
-		BytePackerPool.Return(bytePacker);
+		ZCraftWorldDebug.UniqueNodeRoots--;
+		if (_serverSide)
+			RemoveServerRoot(node, tree);
+		else
+			_clientRoots.Remove(tree.RootUniqueId);
+		tree.Destroy();
 	}
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool IsDynamicObject(Node node)
+	private enum AppearanceResult { Sent, Retry, Skip }
+
+	private AppearanceResult SendAppearance(int peer, Node node, LevelUniqueTree tree, ulong visibility, out int size)
 	{
-		return node is RigidBody3D || node is CharacterBody3D;
-	}
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool IsRootTreeSerializable(Node rootTree)
-	{
-		return rootTree.SceneFilePath != string.Empty;
-	}
-
-    public void OnNetworkMessage(int fromPeer, BytePacker packer)
-    {
-        PacketHeader header = (PacketHeader)packer.ReadByte();
-		
-		switch(header)
+		size = 0;
+		var packer = BytePackerPool.Rent();
+		try
 		{
-			case PacketHeader.ObjectsRequest:
-				SendAllObjectsToPeer(fromPeer);
-				break;
+			packer.WriteByte((byte)PacketHeader.ObjectAppear);
+			long sceneUid = CacheSceneFileAndGetUID(node.SceneFilePath);
+			packer.WriteLong(sceneUid);
+			if (sceneUid < 0)
+				packer.WriteString(node.SceneFilePath);
+			packer.WriteULong(tree.RootUniqueId);
+			packer.WriteVarULong(visibility);
 
-			case PacketHeader.ObjectRecieve:
-				
-				long sceneId = packer.ReadLong();
-				PackedScene packedScene = CacheUIDAndGetPackedScene(sceneId);
-				string clientPath = NetworkReplicator.TryGetClientScenePath(packedScene.ResourcePath);
-				if (clientPath != null)
-					packedScene = GD.Load<PackedScene>(clientPath);
+			packer.WriteBool(node is Node3D);
+			if (node is Node3D body)
+			{
+				packer.WriteVector3(body.Position);
+				packer.WriteVector3(body.Rotation);
+			}
+			// Зарезервированный флаг пакета появления.
+			packer.WriteBool(false);
 
-				ulong rootUniqueId = packer.ReadULong();
+			tree.SnapshotSerialize(packer);
+			// Заголовок сетевого объекта занимает не более 16 байт.
+			if (packer.Length > NetworkTransport.MaxRawPacketBytes - 16)
+				throw new InvalidOperationException($"Снапшот размером {packer.Length} байт превышает лимит транспорта.");
 
-				if (_clientRootUniqueNodes.ContainsKey(rootUniqueId))
-					return;
-				
-				bool isNode3D = packer.ReadBool();
-
-				Node nodeTree = packedScene.Instantiate();
-				nodeTree.Name = rootUniqueId.ToString();
-
-				if (nodeTree is Node3D node3d && isNode3D == true)
-				{
-					node3d.Position = packer.ReadVector3();
-					node3d.Rotation = packer.ReadVector3();
-				}
-
-
-				LevelUniqueTree tree = new(this, rootUniqueId);
-				tree.CreateClient(nodeTree, _clientNetworkRegion);
-				tree.SnapshotDeserialize(nodeTree, packer);
-
-				_rootUniqueIdenteriers[nodeTree] = tree;
-				_clientRootUniqueNodes[rootUniqueId] = nodeTree; 
-				
-				AddChild(nodeTree);
-				ZCraftWorldDebug.UniqueNodeRoots++;
-
-				break;
-			case PacketHeader.ObjectRemove:
-				
-				ulong uid = packer.ReadULong();
-
-				if (_clientRootUniqueNodes.TryGetValue(uid, out Node node))
-				{
-					ZCraftWorldDebug.UniqueNodeRoots--;
-					LevelUniqueTree clientTree = _rootUniqueIdenteriers[node];
-					clientTree.Destroy();
-					_clientRootUniqueNodes.Remove(uid);
-					_rootUniqueIdenteriers.Remove(node);
-					node?.QueueFree();
-				}
-				
-				break;
+			size = packer.Length;
+			return NetworkReplicator.TrySendMessageToPeer(peer, this, packer) ? AppearanceResult.Sent : AppearanceResult.Retry;
 		}
-    }
-
-	internal void AddPlayerTracker(Player.PlayerLevelTracker tracker)
-	{
-		_playerTrackers.Add(tracker);
+		catch (Exception error)
+		{
+			GD.PushError($"Ошибка снапшота {node.SceneFilePath}: {error.Message}");
+			return AppearanceResult.Skip;
+		}
+		finally
+		{
+			BytePackerPool.Return(packer);
+		}
 	}
 
-	internal void RemovePlayerTracker(Player.PlayerLevelTracker tracker)
+	private bool SendRemoval(int peer, ulong rootId)
+	{
+		var packer = BytePackerPool.Rent();
+		try
+		{
+			packer.WriteByte((byte)PacketHeader.ObjectRemove);
+			packer.WriteULong(rootId);
+			return NetworkReplicator.TrySendMessageToPeer(peer, this, packer);
+		}
+		finally
+		{
+			BytePackerPool.Return(packer);
+		}
+	}
+
+	public void OnNetworkMessage(int fromPeer, BytePacker packer)
+	{
+		if (packer.Remaining == 0)
+			return;
+
+		var header = (PacketHeader)packer.ReadByte();
+		if (_serverSide)
+		{
+			if (header == PacketHeader.ObjectsRequest && packer.Remaining == 0 &&
+				NetworkManager.IsPeerConnected(fromPeer) && OnlinePlayerPeers.Contains(fromPeer))
+				OpenInterest(fromPeer);
+			else if (header == PacketHeader.AppearancesConsumed)
+				ReceiveAppearanceAcknowledgements(fromPeer, packer);
+			return;
+		}
+
+		if (fromPeer != NetworkManager.ServerId)
+			return;
+		if (header == PacketHeader.ObjectAppear)
+			EnqueueClientAppearance(packer);
+		else if (header == PacketHeader.ObjectRemove)
+			EnqueueClientRemoval(packer.ReadULong());
+	}
+
+	private void CreateClientAppearance(ClientAppearance appearance, BytePacker packer)
+	{
+		long sceneUid = appearance.SceneUid;
+		string scenePath = appearance.ScenePath;
+		ulong rootId = appearance.RootId;
+		bool spatial = packer.ReadBool();
+		Vector3 position = spatial ? packer.ReadVector3() : Vector3.Zero;
+		Vector3 rotation = spatial ? packer.ReadVector3() : Vector3.Zero;
+		if (packer.ReadBool())
+			throw new InvalidOperationException("Сервер ожидает автоматическую синхронизацию трансформа префаба.");
+
+		PackedScene scene = scenePath != null ? GD.Load<PackedScene>(scenePath) : CacheUIDAndGetPackedScene(sceneUid);
+		if (scene == null)
+			throw new InvalidOperationException($"Не найден сетевой префаб {scenePath ?? sceneUid.ToString()}.");
+		string clientPath = NetworkReplicator.TryGetClientScenePath(scene.ResourcePath);
+		if (clientPath != null)
+			scene = GD.Load<PackedScene>(clientPath) ?? throw new InvalidOperationException($"Не найден клиентский префаб {clientPath}.");
+
+		Node node = scene.Instantiate();
+		node.Name = rootId.ToString();
+		if (spatial && node is Node3D body)
+		{
+			body.Position = position;
+			body.Rotation = rotation;
+		}
+		if (node is RigidBody3D rigidBody)
+			rigidBody.Freeze = true;
+
+		var tree = new LevelUniqueTree(this, rootId);
+		try
+		{
+			tree.CreateClient(node, NetworkRegion.CreateReplicaRegion(appearance.Visibility));
+			tree.SnapshotDeserialize(node, packer);
+			_replicatedTrees.Add(node, tree);
+			_clientRoots.Add(rootId, node);
+			ZCraftWorldDebug.UniqueNodeRoots++;
+			AddChild(node);
+		}
+		catch
+		{
+			if (_replicatedTrees.Remove(node))
+			{
+				_clientRoots.Remove(rootId);
+				ZCraftWorldDebug.UniqueNodeRoots--;
+			}
+			tree.Destroy();
+			node.QueueFree();
+			throw;
+		}
+	}
+
+	private void ReceiveRemoval(ulong rootId)
+	{
+		if (!_clientRoots.TryGetValue(rootId, out Node node))
+			return;
+
+		// Освобождаем имя узла и сетевые ID до следующего пакета появления.
+		RemoveChild(node);
+		node.QueueFree();
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool IsDynamicObject(Node node) => node is RigidBody3D or CharacterBody3D;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool IsRootTreeSerializable(Node rootTree) => rootTree.SceneFilePath != string.Empty;
+
+	internal void AddPlayerTracker(PlayerLevelTracker tracker) => _playerTrackers.Add(tracker);
+
+	internal void RemovePlayerTracker(PlayerLevelTracker tracker)
 	{
 		_playerTrackers.Remove(tracker);
+		if (_serverSide)
+			CloseTrackerInterest(tracker);
 	}
-	
+
 	public static Level FindAbove(Node node)
 	{
-		while (node != null)
-		{
+		for (; node != null; node = node.GetParent())
 			if (node is Level level)
-			{
 				return level;
-			}
-
-			node = node.GetParent();
-		}
-
 		return null;
 	}
 
@@ -392,23 +344,9 @@ public partial class Level : Node3D, INetworkReplicationObject
 
 	public static bool IsNodeTreeQueuedForDeletion(Node node)
 	{
-		while (node != null)
-		{
+		for (; node != null; node = node.GetParent())
 			if (node.IsQueuedForDeletion())
 				return true;
-			
-			node = node.GetParent();
-		}
-
 		return false;
 	}
-
-    public override void _Input(InputEvent @event)
-	{
-		if (!NetworkManager.IsServer)
-			return;
-		
-	}
-
-
 }

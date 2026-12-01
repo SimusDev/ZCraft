@@ -38,6 +38,8 @@ namespace ZCraft.Source.Networking
         {
             Default = 0,
             NetworkObjectMessage = 1,
+            ScopedNetworkObjectMessage = 2,
+            ScopedReliableNetworkObjectMessage = 3,
         }
 
         public enum NetChannel : byte
@@ -145,6 +147,12 @@ namespace ZCraft.Source.Networking
                 {
                     case PacketHeader.NetworkObjectMessage:
                         NetworkReplicator.OnObjectMessagePacket(id, packer);
+                        break;
+                    case PacketHeader.ScopedNetworkObjectMessage:
+                        NetworkReplicator.OnObjectMessagePacket(id, packer, scoped: true);
+                        break;
+                    case PacketHeader.ScopedReliableNetworkObjectMessage:
+                        NetworkReplicator.OnObjectMessagePacket(id, packer, scoped: true, reliable: true);
                         break;
                 }
             }
