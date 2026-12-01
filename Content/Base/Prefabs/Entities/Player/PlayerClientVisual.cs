@@ -22,8 +22,7 @@ public partial class PlayerClientVisual : Node3D, ITickable
         Visible = !IsMultiplayerAuthority();
         _animationPlayer = _blockCharacter.GetAnimationPlayer();
         _upperBody = _blockCharacter.GetUpperBodyPoseLayer();
-        OnCharacterBodyStateChanged();
-        OnCharacterMotionStateChanged();
+        UpdateCharacterMotionAnims();
     }
 
     public override void _EnterTree()
@@ -60,28 +59,54 @@ public partial class PlayerClientVisual : Node3D, ITickable
         _upperBody.PlayClip("axe_swing");
     }
 
+    private void OnCharacterBodyStateChanged()
+    {
+        UpdateCharacterMotionAnims();
+    }
+
     private void OnCharacterMotionStateChanged()
     {
+        UpdateCharacterMotionAnims();
+    }
+
+    private void UpdateCharacterMotionAnims()
+    {
         LivingEntityMovementComponent.MotionState state = _movement.GetMotionState();
+        LivingEntityMovementComponent.BodyState bodyState = _movement.GetBodyState();
+
         switch(state)
         {
             case LivingEntityMovementComponent.MotionState.Idle:
-                _animationPlayer.Play("idle");
+                string animToPlay = "idle";
+                
+                if (bodyState == LivingEntityMovementComponent.BodyState.Crouching)
+                    animToPlay = "crouch_idle";
+                else if(bodyState == LivingEntityMovementComponent.BodyState.Lying)
+                    animToPlay = "prone_idle";
+                
+                _animationPlayer.Play(animToPlay);
                 break;
             case LivingEntityMovementComponent.MotionState.Walking:
-                _animationPlayer.Play("walk");
+                string walkAnim = "walk";
+
+                _animationPlayer.Play(walkAnim);
                 break;
             case LivingEntityMovementComponent.MotionState.Running:
                 _animationPlayer.Play("run");
                 break;
+            case LivingEntityMovementComponent.MotionState.Crouching:
+                _animationPlayer.Play("crouch_walk");
+                break;
+            case LivingEntityMovementComponent.MotionState.Lying:
+                _animationPlayer.Play("prone_crawl");
+                break;
             
         }
+
+        GD.Print($"Motion: {state}, Body: {bodyState}");
     }
 
-    private void OnCharacterBodyStateChanged()
-    {
-        LivingEntityMovementComponent.BodyState state = _movement.GetBodyState();
-    }
+
 
 
     public void OnTick(double delta)
