@@ -8,7 +8,6 @@
 
 [node name="MainWorld" type="Node3D" parent="." index="2" unique_id=1065418233]
 script = ExtResource("2_mm2yh")
-RenderDistance = 1
 
 [node name="OreBoulder" parent="MainWorld" index="0" unique_id=632484102 instance=ExtResource("3_mm2yh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015165269, 6.9955153)
