@@ -103,7 +103,7 @@ public partial class PlayerClientVisual : Node3D, ITickable
             
         }
 
-        GD.Print($"Motion: {state}, Body: {bodyState}");
+        //GD.Print($"Motion: {state}, Body: {bodyState}");
     }
 
 
