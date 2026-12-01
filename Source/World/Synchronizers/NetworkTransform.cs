@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 using ZCraft.Source.Entity;
 using ZCraft.Source.Networking;
@@ -10,83 +9,148 @@ namespace ZCraft.Source.World.Synchronizers;
 [GlobalClass]
 public partial class NetworkTransform : Node, ILevelObject, INetworkReplicationObject, ITickable
 {
+	private const double IdleRefreshInterval = 1.0;
+	private const int SettleRepeats = 2;
+	private const int PoseBytes = 24;
+	private const float PoseToleranceSquared = .0001f * .0001f;
+
 	[Export] private bool _serverAuth = true;
 	[Export] private Godot.Collections.Array<Node3D> _nodes = new();
 	[Export] private double _tickRate = 0;
-	// Насколько клиент отстаёт от сервера (в тиках). Больше = плавнее, но больше лаг.
 	[Export] private double _interpolationDelayTicks = 1.5;
 
+	private readonly record struct Pose(Vector3 Position, Vector3 Rotation)
+	{
+		public bool Matches(Pose other) => Position.DistanceSquaredTo(other.Position) <= PoseToleranceSquared &&
+			Rotation.DistanceSquaredTo(other.Rotation) <= PoseToleranceSquared;
+	}
+
+	private struct Blend
+	{
+		public Pose From;
+		public Pose Target;
+		public double Elapsed;
+		public bool Active;
+	}
+
+	private Node3D[] _trackedNodes = Array.Empty<Node3D>();
+	private Pose[] _lastSent;
+	private Pose[] _sample;
+	private Blend[] _blends;
+	private bool _interpolating;
+	private bool _hasSent;
+	private int _repeats;
+	private int _lastViewerCount;
+	private ulong _lastViewerRevision;
 	private double _tickInterval;
 	private double _tickTime;
-
-	// Интерполяция (только на клиенте)
-	private Vector3[] _fromPos;
-	private Vector3[] _fromRot;
-	private Vector3[] _toPos;
-	private Vector3[] _toRot;
-	private double _interpTime;        // сколько прошло с момента получения последнего снапшота
-	private double _interpDuration;    // за сколько нужно дойти до _to
-	private bool _hasSnapshot;
-
+	private double _sinceLastSend;
+	private double _interpolationDuration;
 	private NetworkRegion _network;
 
 	public override void _EnterTree()
 	{
 		if (_serverAuth)
 			SetMultiplayerAuthority(NetworkManager.ServerId, false);
-		
-		if (_tickRate <= 0) _tickRate = 32;
-		_tickInterval = 1.0 / _tickRate;
 
-		int n = _nodes.Count;
-		_fromPos = new Vector3[n];
-		_fromRot = new Vector3[n];
-		_toPos = new Vector3[n];
-		_toRot = new Vector3[n];
-		for (int i = 0; i < n; i++)
-		{
-			if (_nodes[i] != null)
-			{
-				_fromPos[i] = _toPos[i] = _nodes[i].Position;
-				_fromRot[i] = _toRot[i] = _nodes[i].Rotation;
-			}
-		}
-
+		double tickRate = double.IsFinite(_tickRate) && _tickRate > 0 ? _tickRate : 32;
+		_tickInterval = 1.0 / tickRate;
+		_interpolationDuration = double.IsFinite(_interpolationDelayTicks)
+			? Math.Max(0, _tickInterval * _interpolationDelayTicks) : _tickInterval * 1.5;
+		_trackedNodes = new Node3D[_nodes.Count];
+		_nodes.CopyTo(_trackedNodes, 0);
+		_lastSent = null;
+		_sample = null;
+		_blends = null;
+		ResetStream();
 		Ticker.Registry.Add(this);
 	}
 
 	public override void _ExitTree()
 	{
 		Ticker.Registry.Remove(this);
+		ResetStream();
 	}
-
-	// ---------------------------------------------------------------
-	//  Отправка (сервер всегда, клиент только если authority)
-	// ---------------------------------------------------------------
 
 	void ITickable.OnTick(double delta)
 	{
-		if (_network == null) return;
-		
-		Interpolate(delta);
-
-		bool isServer = NetworkManager.IsServer;
-		bool isAuthority = IsMultiplayerAuthority();
-		if (!isServer && !isAuthority) return;
+		if (_network == null || _trackedNodes.Length == 0)
+			return;
 
 		_tickTime += delta;
-		if (_tickTime < _tickInterval) return;
-		_tickTime -= _tickInterval;
+		_sinceLastSend += delta;
+		bool sampleDue = _tickTime >= _tickInterval;
+		if (!sampleDue && !_interpolating)
+			return;
+		if (sampleDue)
+			_tickTime %= _tickInterval;
 
-		BytePacker packer = BytePackerPool.Rent();
+		bool isServer = NetworkManager.IsServer;
+		int viewerCount = isServer ? _network.ReadyViewerCount : 1;
+		if (viewerCount == 0)
+		{
+			_hasSent = false;
+			if (!_interpolating)
+				return;
+		}
+		if (!isServer && Multiplayer.MultiplayerPeer?.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected)
+		{
+			ResetStream();
+			return;
+		}
+
+		bool localAuthority = isServer ? GetMultiplayerAuthority() == NetworkManager.ServerId : IsMultiplayerAuthority();
+		if (_interpolating)
+		{
+			if (localAuthority)
+			{
+				Array.Clear(_blends);
+				_interpolating = false;
+			}
+			else
+				AdvanceInterpolation(delta);
+		}
+
+		if (!sampleDue || viewerCount == 0)
+			return;
+
+		if (!isServer && !localAuthority)
+		{
+			_hasSent = false;
+			return;
+		}
+
+		SendIfNeeded(isServer, viewerCount, _network.ReadyViewerRevision);
+	}
+
+	private void SendIfNeeded(bool isServer, int viewerCount, ulong viewerRevision)
+	{
+		_sample ??= new Pose[_trackedNodes.Length];
+		_lastSent ??= new Pose[_trackedNodes.Length];
+		bool changed = false;
+		for (int i = 0; i < _trackedNodes.Length; i++)
+		{
+			Node3D node = _trackedNodes[i];
+			// Пустой слот занимает прежнее место в пакете.
+			Pose pose = IsInstanceValid(node) ? new Pose(node.Position, node.Rotation) : _lastSent[i];
+			_sample[i] = pose;
+			changed |= !_lastSent[i].Matches(pose);
+		}
+
+		bool audienceChanged = !_hasSent || viewerRevision != _lastViewerRevision || viewerCount > _lastViewerCount;
+		_lastViewerCount = viewerCount;
+		if (!audienceChanged && !changed && _repeats == 0 && _sinceLastSend < IdleRefreshInterval)
+			return;
+
+		var packer = BytePackerPool.Rent();
 		try
 		{
 			packer.WriteByte(0);
-			packer.WriteVarInt(_nodes.Count);
-			for (int i = 0; i < _nodes.Count; i++)
+			packer.WriteVarInt(_sample.Length);
+			foreach (Pose pose in _sample)
 			{
-				packer.WriteVector3(_nodes[i].Position);
-				packer.WriteVector3(_nodes[i].Rotation);
+				packer.WriteVector3(pose.Position);
+				packer.WriteVector3(pose.Rotation);
 			}
 
 			if (isServer)
@@ -98,86 +162,105 @@ public partial class NetworkTransform : Node, ILevelObject, INetworkReplicationO
 		{
 			BytePackerPool.Return(packer);
 		}
-	}
 
-	// ---------------------------------------------------------------
-	//  Приём (клиент): не применяем сразу, а кладём в буфер
-	// ---------------------------------------------------------------
+		(_sample, _lastSent) = (_lastSent, _sample);
+		_hasSent = true;
+		_sinceLastSend = 0;
+		_lastViewerRevision = viewerRevision;
+		// Последняя поза повторяется, если один из ненадёжных пакетов потерялся.
+		_repeats = audienceChanged || changed ? SettleRepeats : Math.Max(0, _repeats - 1);
+	}
 
 	void INetworkReplicationObject.OnNetworkMessage(int fromPeer, BytePacker packer)
 	{
-		byte type = packer.ReadByte();
-		switch (type)
+		if (_network == null || packer.Remaining < 2)
+			return;
+		if (NetworkManager.IsServer)
 		{
-			case 0:
-				int count = packer.ReadVarInt();
-				int toApply = Math.Min(count, _nodes.Count);
-
-				// Сдвигаем текущее _to в _from, новое пишем в _to
-				for (int i = 0; i < toApply; i++)
-				{
-					_fromPos[i] = _nodes[i].Position;
-					_fromRot[i] = _nodes[i].Rotation;
-				}
-
-				for (int i = 0; i < count; i++)
-				{
-					Vector3 pos = packer.ReadVector3();
-					Vector3 rot = packer.ReadVector3();
-					if (i < toApply)
-					{
-						_toPos[i] = pos;
-						_toRot[i] = rot;
-					}
-				}
-
-				_interpTime = 0;
-				_interpDuration = _tickInterval * _interpolationDelayTicks;
-				_hasSnapshot = true;
-
-				if (count != _nodes.Count)
-					GD.PushWarning($"NetworkTransform: count mismatch {count} vs {_nodes.Count}");
-				break;
+			if (fromPeer == NetworkManager.ServerId || fromPeer != GetMultiplayerAuthority())
+				return;
 		}
-	}
+		else if (fromPeer != NetworkManager.ServerId || IsMultiplayerAuthority())
+			return;
 
-	// ---------------------------------------------------------------
-	//  Интерполяция (каждый кадр, только на не-authority)
-	// ---------------------------------------------------------------
+		if (packer.ReadByte() != 0)
+			return;
+		int count = packer.ReadVarInt();
+		if (count < 0 || count > packer.Remaining / PoseBytes || packer.Remaining != count * PoseBytes)
+			return;
 
-	private void Interpolate(double delta)
-	{
-		if (!_hasSnapshot) return;
-		if (IsMultiplayerAuthority()) return; // authority применяет свои позиции сам
+		int toApply = Math.Min(count, _trackedNodes.Length);
+		if (toApply == 0)
+			return;
 
-		_interpTime += delta;
-		float t = _interpDuration > 0
-			? Mathf.Clamp((float)(_interpTime / _interpDuration), 0f, 1f)
-			: 1f;
-
-		for (int i = 0; i < _nodes.Count; i++)
+		_blends ??= new Blend[_trackedNodes.Length];
+		for (int i = 0; i < toApply; i++)
 		{
-			Node3D node = _nodes[i];
-			if (node == null) continue;
+			var target = new Pose(packer.ReadVector3(), packer.ReadVector3());
+			Node3D node = _trackedNodes[i];
+			if (!IsInstanceValid(node) || !target.Position.IsFinite() || !target.Rotation.IsFinite())
+				continue;
 
-			node.Position = _fromPos[i].Lerp(_toPos[i], t);
-			node.Rotation = _fromRot[i].Lerp(_toRot[i], t);
-		}
+			ref Blend blend = ref _blends[i];
+			if (blend.Active && blend.Target.Matches(target))
+				continue;
 
-		// Если дошли до _to — закрепляем, чтобы не дёргалось между кадрами
-		if (t >= 1f)
-		{
-			for (int i = 0; i < _nodes.Count; i++)
+			var current = new Pose(node.Position, node.Rotation);
+			if (current.Matches(target))
 			{
-				_fromPos[i] = _toPos[i];
-				_fromRot[i] = _toRot[i];
+				blend.Active = false;
+				continue;
 			}
+
+			blend = new Blend { From = current, Target = target, Active = true };
+			_interpolating = true;
 		}
 	}
 
-	// ---------------------------------------------------------------
-	//  ILevelObject / снапшоты — пустые, transform идёт отдельно
-	// ---------------------------------------------------------------
+	private void AdvanceInterpolation(double delta)
+	{
+		_interpolating = false;
+		for (int i = 0; i < _blends.Length; i++)
+		{
+			ref Blend blend = ref _blends[i];
+			if (!blend.Active)
+				continue;
+
+			Node3D node = _trackedNodes[i];
+			if (!IsInstanceValid(node))
+			{
+				blend.Active = false;
+				continue;
+			}
+
+			blend.Elapsed += delta;
+			if (blend.Elapsed >= _interpolationDuration)
+			{
+				node.Position = blend.Target.Position;
+				node.Rotation = blend.Target.Rotation;
+				blend.Active = false;
+				continue;
+			}
+
+			float weight = (float)(blend.Elapsed / _interpolationDuration);
+			node.Position = blend.From.Position.Lerp(blend.Target.Position, weight);
+			node.Rotation = new Vector3(
+				Mathf.LerpAngle(blend.From.Rotation.X, blend.Target.Rotation.X, weight),
+				Mathf.LerpAngle(blend.From.Rotation.Y, blend.Target.Rotation.Y, weight),
+				Mathf.LerpAngle(blend.From.Rotation.Z, blend.Target.Rotation.Z, weight));
+			_interpolating = true;
+		}
+	}
+
+	private void ResetStream()
+	{
+		_hasSent = false;
+		_interpolating = false;
+		if (_blends != null)
+			Array.Clear(_blends);
+		_tickTime = 0;
+		_sinceLastSend = 0;
+	}
 
 	public void SnapshotNetworkWrite(BytePacker packer) {}
 	public void SnapshotNetworkRead(BytePacker packer) {}
@@ -187,12 +270,14 @@ public partial class NetworkTransform : Node, ILevelObject, INetworkReplicationO
 	public void LevelObjectCreate(Level level, NetworkId id, NetworkRegion network)
 	{
 		_network = network;
+		ResetStream();
 		NetworkReplicator.AddObject(this, id);
 	}
 
 	public void LevelObjectDestroy(Level level)
 	{
 		_network = null;
+		ResetStream();
 		NetworkReplicator.RemoveObject(this);
 	}
 }

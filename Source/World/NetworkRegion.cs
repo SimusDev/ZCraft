@@ -19,6 +19,10 @@ public class NetworkRegion
     private List<int> _peers;
     private readonly Dictionary<int, Viewer> _visibilityByPeer;
     private ulong _clientVisibility;
+    private int _readyViewerCount;
+
+    internal int ReadyViewerCount => _visibilityByPeer != null ? _readyViewerCount : _peers?.Count ?? 0;
+    internal ulong ReadyViewerRevision { get; private set; }
 
     private readonly record struct Viewer(ulong Visibility, bool Ready);
 
@@ -42,14 +46,22 @@ public class NetworkRegion
 
     internal void ConfirmViewer(int peer, ulong visibility)
     {
-        if (_visibilityByPeer.TryGetValue(peer, out var viewer) && viewer.Visibility == visibility)
+        if (_visibilityByPeer.TryGetValue(peer, out var viewer) && viewer.Visibility == visibility && !viewer.Ready)
+        {
             _visibilityByPeer[peer] = viewer with { Ready = true };
+            _readyViewerCount++;
+            ReadyViewerRevision++;
+        }
     }
 
     internal void RemoveViewer(int peer)
     {
-        if (_visibilityByPeer.Remove(peer))
+        if (_visibilityByPeer.Remove(peer, out var viewer))
+        {
             _peers.Remove(peer);
+            if (viewer.Ready)
+                _readyViewerCount--;
+        }
     }
 
     internal bool TryGetVisibility(int peer, out ulong visibility, bool requireReady = false)
@@ -67,6 +79,7 @@ public class NetworkRegion
     public void SetPeers(List<int> peers)
     {
         _peers = peers;
+        ReadyViewerRevision++;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
