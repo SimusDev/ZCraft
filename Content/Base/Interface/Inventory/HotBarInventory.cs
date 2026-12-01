@@ -17,6 +17,8 @@ public partial class HotBarInventory : Control
 	[Export] private SurvivalMeter _hungerMeter;
 	[Export] private SurvivalMeter _thirstMeter;
 
+	[Export] private PackedScene _slotPackedScene;
+
 	private PlayerInventory _inventoryRef;
 	private LivingEntityAttributes _attributesRef;
 
@@ -87,7 +89,17 @@ public partial class HotBarInventory : Control
 		if (_inventoryRef == null)
 			return;
 		
+		for (int i = 0; i < _inventoryRef.GetSlotCount(); i++)
+		{
+			if (i == PlayerInventory.MaxHotbarSlots)
+				break;
+			
+						
+
+		}
+
 		_inventoryRef.SlotItemStackChanged += OnInventorySlotItemStackChanged;
+
 		
 
 	}

@@ -20,6 +20,7 @@ _playerAttributesRoot = NodePath("PlayerAttributes")
 _healthMeter = NodePath("PlayerAttributes/HealthBar")
 _hungerMeter = NodePath("PlayerAttributes/HungerBar")
 _thirstMeter = NodePath("PlayerAttributes/ThirstBar")
+_slotPackedScene = ExtResource("1_324dp")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=334321257]
 layout_mode = 1
