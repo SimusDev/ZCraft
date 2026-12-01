@@ -41,11 +41,25 @@ public partial class HotBarInventory : Control
 	{
 		Hide();
 
-		_attributesRef.OnHealthChanged -= OnAttributesHealthChanged;
-		_attributesRef.OnHungerChanged -= OnAttributesHungerChanged;
-		_attributesRef.OnThirstChanged -= OnAttributesThirstChanged;
-		_attributesRef = null;
-		_inventoryRef = null;
+		if (_attributesRef != null)
+		{
+			_attributesRef.OnHealthChanged -= OnAttributesHealthChanged;
+			_attributesRef.OnHungerChanged -= OnAttributesHungerChanged;
+			_attributesRef.OnThirstChanged -= OnAttributesThirstChanged;
+			_attributesRef = null;
+		}
+
+		if (_inventoryRef != null)
+		{
+			_inventoryRef.SlotItemStackChanged -= OnInventorySlotItemStackChanged;
+			_inventoryRef = null;
+		}
+
+	}
+
+    private void OnInventorySlotItemStackChanged(int obj)
+	{
+		
 	}
 
     private void OnLocalPlayerSpawned(PlayerComponent component)
@@ -72,6 +86,8 @@ public partial class HotBarInventory : Control
 		PlayerInventory _inventoryRef = NodeComposition.FindNodeInChildrenRecursive<PlayerInventory>(component.RootNode);
 		if (_inventoryRef == null)
 			return;
+		
+		_inventoryRef.SlotItemStackChanged += OnInventorySlotItemStackChanged;
 		
 
 	}

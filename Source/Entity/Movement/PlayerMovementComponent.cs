@@ -16,8 +16,10 @@ public partial class PlayerMovementComponent : Node
     public const string MovementInputActionBack = "move_backward";
     public const string MovementInputActionLeft = "move_left";
     public const string MovementInputActionRight = "move_right";
-    public const string MovementInputActionLie = "lie";
+    public const string MovementInputActionLie = "lie_down";
     public const string MovementInputActionCrouch = "crouch";
+    public const string MovementInputActionJump = "jump";
+    public const string MovementInputActionSprint = "sprint";
 
     private Func<LivingEntityMovementComponent.MovementInput>? _provider;
 
@@ -62,11 +64,11 @@ public partial class PlayerMovementComponent : Node
         if (floating)
             direction += up * Input.GetAxis("move_down", "move_up");
 
-        bool lying = InputMap.HasAction(MovementInputActionCrouch) && Input.IsActionPressed(MovementInputActionCrouch);
+        bool lying = InputMap.HasAction(MovementInputActionLie) && Input.IsActionPressed(MovementInputActionLie);
         var posture = lying ? LivingEntityMovementComponent.BodyState.Lying
-            : Input.IsActionPressed("crouch") ? LivingEntityMovementComponent.BodyState.Crouching
+            : Input.IsActionPressed(MovementInputActionCrouch) ? LivingEntityMovementComponent.BodyState.Crouching
             : LivingEntityMovementComponent.BodyState.Idle;
-        return new LivingEntityMovementComponent.MovementInput(direction, Input.IsActionPressed("sprint"),
-            posture, Input.IsActionJustPressed("jump"));
+        return new LivingEntityMovementComponent.MovementInput(direction, Input.IsActionPressed(MovementInputActionSprint),
+            posture, Input.IsActionJustPressed(MovementInputActionJump));
     }
 }

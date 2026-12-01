@@ -12,7 +12,7 @@ public partial class InventoryComponent : Node, ILevelObject, INetworkReplicatio
 {
 	[Export] protected int _initialSlotCount = 18;
 
-	public ItemStack?[] _items = null;
+	private ItemStack?[] _items = null;
 
 	private Level _level;
 	private NetworkRegion _network;

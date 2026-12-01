@@ -1,4 +1,5 @@
 using Godot;
+using ZCraft.Source.Entity.Movement;
 using ZCraft.Source.Networking;
 using ZCraft.Source.UI;
 
@@ -9,6 +10,9 @@ namespace ZCraft.Source.World.Player
     {
         [Export] private Node3D _body;
         [Export] private Camera3D _camera;
+        [Export] private LivingEntityMovementComponent _movement;
+        [Export] private float _crouchEyeDrop;
+        [Export] private float _lyingEyeDrop;
         [Export] private float _sensitivity = 1.0f;
         [Export] private float _minPitchDegrees { get; set; } = -89f;
         [Export] private float _maxPitchDegrees { get; set; } = 89f;
@@ -16,6 +20,7 @@ namespace ZCraft.Source.World.Player
         private bool _captured = false;
 
         private bool _wasAuth = false;
+        private float _standingHeight;
 
         public override void _Ready()
         {
@@ -34,6 +39,12 @@ namespace ZCraft.Source.World.Player
                 return;
             
             _camera.MakeCurrent();
+            if (_movement != null)
+            {
+                _standingHeight = Position.Y;
+                _movement.BodyStateChanged += UpdateEyeHeight;
+                UpdateEyeHeight();
+            }
 
             UpdateCapturing();
             InterfaceStack.Get().ActiveChanged += UpdateCapturing;
@@ -41,13 +52,24 @@ namespace ZCraft.Source.World.Player
 
         public override void _ExitTree()
         {
-            if (NetworkManager.IsServer)
+            if (!_wasAuth)
                 return;
-            
-            if (IsNodeReady() && _wasAuth)
+
+            if (_movement != null)
+                _movement.BodyStateChanged -= UpdateEyeHeight;
+            InterfaceStack.Get().ActiveChanged -= UpdateCapturing;
+            _wasAuth = false;
+        }
+
+        private void UpdateEyeHeight()
+        {
+            float drop = _movement.GetBodyState() switch
             {
-                InterfaceStack.Get().ActiveChanged -= UpdateCapturing;
-            }
+                LivingEntityMovementComponent.BodyState.Crouching => _crouchEyeDrop,
+                LivingEntityMovementComponent.BodyState.Lying => _lyingEyeDrop,
+                _ => 0f,
+            };
+            Position = new Vector3(Position.X, _standingHeight - drop, Position.Z);
         }
 
         public void UpdateCapturing()

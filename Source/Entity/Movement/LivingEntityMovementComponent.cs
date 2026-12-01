@@ -21,9 +21,9 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
     [Export] private CharacterBody3D? _body;
     [Export] public float Gravity = 9.8f;
     [Export] public float Speed = 3.8f;
-    [Export] public float RunSpeedMultiplier = 1.6f;
-    [Export] public float CrouchSpeedMultiplier = 0.6f;
-    [Export] public float LyingSpeed = 0.3f;
+    [Export] public float RunSpeedMultiplier = 1.8f;
+    [Export] public float CrouchSpeedMultiplier = 0.8f;
+    [Export] public float LyingSpeedMultiplier = 0.6f;
     [Export] public float JumpSpeed = 4.5f;
 
     [ExportGroup("Posture Colliders")]
@@ -198,7 +198,7 @@ public partial class LivingEntityMovementComponent : Node, ILevelObject, IFixedT
         float speed = _bodyState switch
         {
             BodyState.Crouching => Speed * CrouchSpeedMultiplier,
-            BodyState.Lying => LyingSpeed,
+            BodyState.Lying => Speed * LyingSpeedMultiplier,
             _ => running ? Speed * RunSpeedMultiplier : Speed,
         };
 

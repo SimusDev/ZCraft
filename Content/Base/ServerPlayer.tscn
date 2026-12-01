@@ -13,6 +13,14 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ubdh3"]
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_crouching"]
+radius = 0.45
+height = 1.45
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lying"]
+height = 0.55
+radius = 0.49
+
 [node name="Player" type="CharacterBody3D" unique_id=29700066]
 
 [node name="PlayerInventory" type="Node" parent="." unique_id=870606107 node_paths=PackedStringArray("_itemHolder")]
@@ -24,9 +32,12 @@ _initialItems = Dictionary[String, int]({
 })
 metadata/_custom_type_script = "uid://08s0hmp6ji22"
 
-[node name="LivingEntityMovementComponent" type="Node" parent="." unique_id=1556889583 node_paths=PackedStringArray("_body")]
+[node name="LivingEntityMovementComponent" type="Node" parent="." unique_id=1556889583 node_paths=PackedStringArray("_body", "_standingCollider", "_crouchingCollider", "_lyingCollider")]
 script = ExtResource("2_uvg65")
 _body = NodePath("..")
+_standingCollider = NodePath("../CollisionShape3D")
+_crouchingCollider = NodePath("../CrouchingCollider")
+_lyingCollider = NodePath("../LyingCollider")
 metadata/_custom_type_script = "uid://bbfov0aqve3tw"
 
 [node name="LivingEntityAttributes" type="Node" parent="." unique_id=2113451799]
@@ -55,11 +66,20 @@ EntityRoot = NodePath("..")
 Inventory = NodePath("../PlayerInventory")
 metadata/_custom_type_script = "uid://dtku1a2lphk6q"
 
-[node name="Head" type="Node3D" parent="." unique_id=1602118586 node_paths=PackedStringArray("_body", "_camera")]
+[node name="PlayerMovementComponent" type="Node" parent="." unique_id=78242161 node_paths=PackedStringArray("Movement", "DirectionReference")]
+script = ExtResource("10_08lu3")
+Movement = NodePath("../LivingEntityMovementComponent")
+DirectionReference = NodePath("../Head")
+metadata/_custom_type_script = "uid://clc2askpo0b6v"
+
+[node name="Head" type="Node3D" parent="." unique_id=1602118586 node_paths=PackedStringArray("_body", "_camera", "_movement")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1848005, 0)
 script = ExtResource("5_08lu3")
 _body = NodePath("..")
 _camera = NodePath("EntityCamera3D")
+_movement = NodePath("../LivingEntityMovementComponent")
+_crouchEyeDrop = 0.5
+_lyingEyeDrop = 1.35
 metadata/_custom_type_script = "uid://du6gprxlmh0aq"
 
 [node name="EntityCamera3D" type="Camera3D" parent="Head" unique_id=46468473]
@@ -77,8 +97,12 @@ metadata/_custom_type_script = "uid://b8nqbyy5wdp7n"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=958679303]
 shape = SubResource("CapsuleShape3D_ubdh3")
 
-[node name="PlayerMovementComponent" type="Node" parent="." unique_id=78242161 node_paths=PackedStringArray("Movement", "DirectionReference")]
-script = ExtResource("10_08lu3")
-Movement = NodePath("../LivingEntityMovementComponent")
-DirectionReference = NodePath("../Head")
-metadata/_custom_type_script = "uid://clc2askpo0b6v"
+[node name="CrouchingCollider" type="CollisionShape3D" parent="." unique_id=115959365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+shape = SubResource("CapsuleShape3D_crouching")
+disabled = true
+
+[node name="LyingCollider" type="CollisionShape3D" parent="." unique_id=1520228115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.725, 0)
+shape = SubResource("CylinderShape3D_lying")
+disabled = true
