@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bxrgv38c376t0"]
 
-[ext_resource type="Material" path="res://AIGenerated/Nature/Materials/OreBoulder.tres" id="1_rghu4"]
+[ext_resource type="Material" path="res://Content/Base/Prefabs/Environment/Nature/Materials/OreBoulder.tres" id="1_rghu4"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_eh7ye"]
 resource_name = "Ore Boulder"

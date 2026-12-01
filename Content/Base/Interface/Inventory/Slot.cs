@@ -4,10 +4,19 @@ using ZCraft.Source.World.Item;
 
 namespace ZCraft.Source.Content.Base.Interface.Inventory;
 
-public partial class Slot : Control
+public partial class Slot : Panel
 {
 	[Export] private TextureRect _iconTexture;
 	[Export] private Label _quantityLabel;
+
+	private Color _defaultSelfModulate;
+	private Color _selectedSelfModulate;
+
+    public override void _EnterTree()
+	{
+		_defaultSelfModulate = SelfModulate;
+		_selectedSelfModulate = new Color(1, 1, 1, 1);
+	}
 
 	#nullable enable
 	public void UpdateRender(ItemStack? itemStack)
@@ -33,6 +42,14 @@ public partial class Slot : Control
 			_iconTexture.Modulate = comp.Color;
 		}
 
+	}
+
+	public void SetSelected(bool value)
+	{
+		if (value)
+			SelfModulate = _selectedSelfModulate;
+		else
+			SelfModulate = _defaultSelfModulate;
 	}
 
 	#nullable disable

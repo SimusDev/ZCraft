@@ -69,6 +69,7 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
         Item item = stack.ResolveItem();
 
         var comps = item.GetComponents<MineableMinerItemComponent>();
+        
         float? multiplier = null;
 
         if (comps != null)
@@ -89,8 +90,6 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
         ItemStack drop = new ItemStack(picked.ItemId);
         var dropped = ItemStack.DropAtGlobalPosition(drop, Level, GlobalPosition);
         dropped.Position = new Vector3(dropped.Position.X, dropped.Position.Y + 1, dropped.Position.Z);
-
-
     }
 
     public void OnNetworkMessage(int fromPeer, BytePacker packer)
@@ -103,11 +102,11 @@ public partial class MineableAreaComponent : Area3D, IDamageReceiver, ILevelObje
                 ClientImpact?.Invoke(collisionPoint);
                 break;
         }
-
     }
 
     public override void _EnterTree()
     {
+        
     }
 
     public override void _ExitTree()

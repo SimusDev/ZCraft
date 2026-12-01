@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bxx3ve1r21nel" path="res://Content/Base/Interface/Inventory/Slot.cs" id="2_att2w"]
 
 [node name="Slot" type="Panel" unique_id=1209869474 node_paths=PackedStringArray("_iconTexture", "_quantityLabel")]
+self_modulate = Color(1, 1, 1, 0.62352943)
 custom_minimum_size = Vector2(64, 64)
 offset_right = 64.0
 offset_bottom = 64.0
@@ -31,6 +32,7 @@ offset_bottom = 0.0019989014
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+expand_mode = 1
 stretch_mode = 5
 
 [node name="Quantity" type="Label" parent="." unique_id=1327825840]

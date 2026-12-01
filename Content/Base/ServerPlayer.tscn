@@ -27,8 +27,7 @@ radius = 0.49
 script = ExtResource("5_fa24j")
 _itemHolder = NodePath("../ItemHolderComponent")
 _initialItems = Dictionary[String, int]({
-"Axe": 0,
-"Military:Ak47": 0
+"Axe:Wood": 0
 })
 metadata/_custom_type_script = "uid://08s0hmp6ji22"
 

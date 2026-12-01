@@ -2,6 +2,7 @@ using Godot;
 using System;
 using ZCraft.Content.Base.Events;
 using ZCraft.Content.Base.Items.Behaivor;
+using ZCraft.Content.Base.Items.Components;
 using ZCraft.Source.Content.Base.Interface;
 using ZCraft.Source.Networking;
 using ZCraft.Source.World.Item;
@@ -38,8 +39,11 @@ public partial class Base : Content
         RegisterOreAndIngot("Gold");
         RegisterOreAndIngot("Lead");
 
-        ZCraftWorld.GameWorldReadyEvent += OnGameWorldReady;
+        RegisterToolAxe("Wood", 100, LoadGDResource<Texture2D>("Items/Textures/Tools/Axe/Wood.tres"), null);
+        RegisterToolAxe("Stone", 300, LoadGDResource<Texture2D>("Items/Textures/Tools/Axe/Stone.tres"), null);
+        RegisterToolAxe("Iron", 750, LoadGDResource<Texture2D>("Items/Textures/Tools/Axe/Iron.tres"), null);
 
+        ZCraftWorld.GameWorldReadyEvent += OnGameWorldReady;
 
         PlayerEvents.LocalPlayerSpawned += OnLocalPlayerSpawned;
         PlayerEvents.LocalPlayerDespawned += OnLocalPlayerDespawned;
@@ -59,7 +63,6 @@ public partial class Base : Content
         
     }
 
-
     private void OnLocalPlayerSpawned(PlayerComponent component)
     {
         
@@ -76,6 +79,22 @@ public partial class Base : Content
         behavior.Damage = 5;
         item.Behaviors.Add(behavior);
         Registry.Items.Add(item, "HumanMainHand");
+    }
+
+    public Item RegisterToolAxe(string id, int durability, Texture2D icon, PackedScene viewModel)
+    {
+        string Id = $"Axe:{id}";
+        Item item = new();
+        item.Stackable = false;
+        Registry.Items.Add(item, Id);
+        UIIconLayerClientItemComponent iconLayer = new();
+        iconLayer.Texture = icon;
+        item.AddClientComponent(iconLayer);
+        item.Behaviors.Add(new MeleeWeaponBehavior());
+        DurabilityItemComponent durabilityComp = new();
+        durabilityComp.Durability = durability;
+        item.AddComponent(durabilityComp);
+        return item;
     }
 
     public void RegisterOreAndIngot(string id)

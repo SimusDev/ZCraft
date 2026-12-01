@@ -22,6 +22,7 @@ public partial class HotBarInventory : Control
 
 	private PlayerInventory _inventoryRef;
 	private LivingEntityAttributes _attributesRef;
+	private ItemHolderComponent _itemHolderRef;
 
 	private Dictionary<int, Slot> _slotsRenderers = new();
 
@@ -65,7 +66,11 @@ public partial class HotBarInventory : Control
 			}
 
 			_slotsRenderers.Clear();
+		}
 
+		if (_itemHolderRef != null)
+		{
+			_itemHolderRef.HeldItemUpdated -= OnHeldItemUpdated;
 		}
 
 	}
@@ -98,6 +103,11 @@ public partial class HotBarInventory : Control
 			OnAttributesThirstChanged();
 		}
 
+		_itemHolderRef = NodeComposition.FindNodeInChildrenRecursive<ItemHolderComponent>(component.RootNode);
+		if (_itemHolderRef == null)
+			return;
+		
+		_itemHolderRef.HeldItemUpdated += OnHeldItemUpdated;
 		
 		PlayerInventory _inventoryRef = NodeComposition.FindNodeInChildrenRecursive<PlayerInventory>(component.RootNode);
 		if (_inventoryRef == null)
@@ -114,11 +124,19 @@ public partial class HotBarInventory : Control
 			slot.UpdateRender(_inventoryRef.GetItemStack(i));
 		}
 
+		OnHeldItemUpdated(_itemHolderRef.GetHeldSlotId(), _itemHolderRef.Inventory);
+
 		_inventoryRef.SlotItemStackChanged += OnInventorySlotItemStackChanged;
-
-		
-
 	}
+
+    private void OnHeldItemUpdated(int slot, InventoryComponent component)
+	{
+		foreach(var kvp in _slotsRenderers)
+		{
+			kvp.Value.SetSelected(kvp.Key == slot);
+		}
+	}
+
 
     private void OnAttributesHealthChanged()
 	{
