@@ -4,6 +4,7 @@ using ZCraft.Source.World.Item;
 
 namespace ZCraft.Content.Base.Items.Behaivor;
 
+[GlobalClass]
 public partial class MeleeWeaponBehavior : ItemBehavior
 {
     [Export] public double AttackCooldownSeconds = 1;

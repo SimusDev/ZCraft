@@ -8,3 +8,9 @@ script = ExtResource("1_a0gve")
 _blockCharacter = NodePath("BlockCharacter")
 
 [node name="BlockCharacter" parent="." unique_id=255376847 instance=ExtResource("1_ov0nk")]
+
+[node name="Body" parent="BlockCharacter/Skeleton3D" parent_id_path=PackedInt32Array(255376847, 758505688) index="0" unique_id=426601228]
+surface_material_override/0 = null
+surface_material_override/1 = null
+
+[editable path="BlockCharacter"]
