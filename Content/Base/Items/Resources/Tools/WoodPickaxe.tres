@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://dvnceiojjnar6" path="res://AIGenerated/Items/WoodenPickaxe.tscn" id="4_y3o2g"]
 [ext_resource type="Script" uid="uid://dc226cxw1u2p6" path="res://Source/World/Item/ClientComponents/ThirdPersonPrefabRendererClientItemComponent.cs" id="5_wlvjc"]
 [ext_resource type="Script" uid="uid://bhqlj5xmei8oh" path="res://Source/World/Item/ItemComponent.cs" id="6_e7y5y"]
+[ext_resource type="Texture2D" uid="uid://cfuxtfewseoa1" path="res://Content/Base/Items/Textures/Tools/Pickaxe/Wood.tres" id="6_vw7ja"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="7_hllpl"]
+[ext_resource type="Script" uid="uid://ev7whe1cwh80" path="res://Content/Base/Items/Components/UIIconLayerClientItemComponent.cs" id="7_y3o2g"]
 
 [sub_resource type="Resource" id="Resource_vy3fc"]
 script = ExtResource("2_yni4v")
@@ -17,8 +19,13 @@ script = ExtResource("5_wlvjc")
 Prefab = ExtResource("4_y3o2g")
 metadata/_custom_type_script = "uid://dc226cxw1u2p6"
 
+[sub_resource type="Resource" id="Resource_laclu"]
+script = ExtResource("7_y3o2g")
+Texture = ExtResource("6_vw7ja")
+metadata/_custom_type_script = "uid://ev7whe1cwh80"
+
 [resource]
 script = ExtResource("7_hllpl")
 Behaviors = Array[ExtResource("1_8udof")]([SubResource("Resource_vy3fc")])
-ClientComponents = Array[ExtResource("3_vw7ja")]([SubResource("Resource_g43j7")])
+ClientComponents = Array[ExtResource("3_vw7ja")]([SubResource("Resource_g43j7"), SubResource("Resource_laclu")])
 metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

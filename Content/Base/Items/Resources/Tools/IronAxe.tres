@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://01teyu5dpnc4"]
+
+[ext_resource type="Script" uid="uid://dhsumtwwgo12p" path="res://Source/World/Item/ItemBehavior.cs" id="1_qu4ex"]
+[ext_resource type="Script" uid="uid://bhq2jcgvu20t8" path="res://Content/Base/Items/Behaivor/MeleeWeaponBehavior.cs" id="2_lphka"]
+[ext_resource type="Script" uid="uid://dc3nke7n4iny1" path="res://Source/World/Item/ClientItemComponent.cs" id="3_psffd"]
+[ext_resource type="PackedScene" uid="uid://b2k4ydtly0jxb" path="res://AIGenerated/Items/IronAxe.tscn" id="4_psffd"]
+[ext_resource type="Script" uid="uid://dc226cxw1u2p6" path="res://Source/World/Item/ClientComponents/ThirdPersonPrefabRendererClientItemComponent.cs" id="5_wn46b"]
+[ext_resource type="Texture2D" uid="uid://dlvvdop4q1hph" path="res://Content/Base/Items/Textures/Tools/Axe/Iron.tres" id="6_e844i"]
+[ext_resource type="Script" uid="uid://bhqlj5xmei8oh" path="res://Source/World/Item/ItemComponent.cs" id="6_evvw0"]
+[ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="7_q5dxs"]
+[ext_resource type="Script" uid="uid://ev7whe1cwh80" path="res://Content/Base/Items/Components/UIIconLayerClientItemComponent.cs" id="7_wn46b"]
+
+[sub_resource type="Resource" id="Resource_y8c8v"]
+script = ExtResource("2_lphka")
+metadata/_custom_type_script = "uid://bhq2jcgvu20t8"
+
+[sub_resource type="Resource" id="Resource_soawb"]
+script = ExtResource("5_wn46b")
+Prefab = ExtResource("4_psffd")
+metadata/_custom_type_script = "uid://dc226cxw1u2p6"
+
+[sub_resource type="Resource" id="Resource_oj6cy"]
+script = ExtResource("7_wn46b")
+Texture = ExtResource("6_e844i")
+metadata/_custom_type_script = "uid://ev7whe1cwh80"
+
+[resource]
+script = ExtResource("7_q5dxs")
+Behaviors = Array[ExtResource("1_qu4ex")]([SubResource("Resource_y8c8v")])
+ClientComponents = Array[ExtResource("3_psffd")]([SubResource("Resource_soawb"), SubResource("Resource_oj6cy")])
+metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

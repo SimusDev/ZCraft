@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://dhsumtwwgo12p" path="res://Source/World/Item/ItemBehavior.cs" id="1_is3lf"]
 [ext_resource type="Script" uid="uid://bhq2jcgvu20t8" path="res://Content/Base/Items/Behaivor/MeleeWeaponBehavior.cs" id="2_k7od2"]
 [ext_resource type="Script" uid="uid://dc3nke7n4iny1" path="res://Source/World/Item/ClientItemComponent.cs" id="3_v78kc"]
-[ext_resource type="PackedScene" path="res://AIGenerated/Items/StonePickaxe.tscn" id="4_qknak"]
+[ext_resource type="PackedScene" uid="uid://bdlip534hrf8i" path="res://AIGenerated/Items/StonePickaxe.tscn" id="4_qknak"]
 [ext_resource type="Script" uid="uid://dc226cxw1u2p6" path="res://Source/World/Item/ClientComponents/ThirdPersonPrefabRendererClientItemComponent.cs" id="5_o5sft"]
+[ext_resource type="Texture2D" uid="uid://b8nfts6qsn0du" path="res://Content/Base/Items/Textures/Tools/Pickaxe/Stone.tres" id="6_v78kc"]
 [ext_resource type="Script" uid="uid://bhqlj5xmei8oh" path="res://Source/World/Item/ItemComponent.cs" id="6_yl3pe"]
+[ext_resource type="Script" uid="uid://ev7whe1cwh80" path="res://Content/Base/Items/Components/UIIconLayerClientItemComponent.cs" id="7_qknak"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="7_taejm"]
 
 [sub_resource type="Resource" id="Resource_vy3fc"]
@@ -17,8 +19,13 @@ script = ExtResource("5_o5sft")
 Prefab = ExtResource("4_qknak")
 metadata/_custom_type_script = "uid://dc226cxw1u2p6"
 
+[sub_resource type="Resource" id="Resource_6caw5"]
+script = ExtResource("7_qknak")
+Texture = ExtResource("6_v78kc")
+metadata/_custom_type_script = "uid://ev7whe1cwh80"
+
 [resource]
 script = ExtResource("7_taejm")
 Behaviors = Array[ExtResource("1_is3lf")]([SubResource("Resource_vy3fc")])
-ClientComponents = Array[ExtResource("3_v78kc")]([SubResource("Resource_v6gxh")])
+ClientComponents = Array[ExtResource("3_v78kc")]([SubResource("Resource_v6gxh"), SubResource("Resource_6caw5")])
 metadata/_custom_type_script = "uid://dsm3jqbh4tpeb"

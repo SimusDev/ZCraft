@@ -3,10 +3,13 @@
 [ext_resource type="Script" uid="uid://urrwcrik6puf" path="res://Content/Base/Base.cs" id="1_js1jv"]
 [ext_resource type="Script" uid="uid://dsm3jqbh4tpeb" path="res://Source/World/Item/Item.cs" id="1_m38xx"]
 [ext_resource type="Resource" uid="uid://pj2ofbcojmlt" path="res://Content/Base/Items/Resources/Tools/WoodPickaxe.tres" id="2_bry6v"]
+[ext_resource type="Resource" uid="uid://dpuugsjrpdkn4" path="res://Content/Base/Items/Resources/Tools/WoodAxe.tres" id="2_m38xx"]
 [ext_resource type="Resource" uid="uid://daldebgwhd01v" path="res://Content/Base/Items/Resources/Tools/StonePickaxe.tres" id="3_xkgx8"]
-[ext_resource type="Resource" uid="uid://2kphfxp7mhnh" path="res://Content/Base/Items/Resources/Tools/IronPickaxe.tres" id="4_28mbi"]
+[ext_resource type="Resource" uid="uid://01teyu5dpnc4" path="res://Content/Base/Items/Resources/Tools/IronAxe.tres" id="4_28mbi"]
+[ext_resource type="Resource" uid="uid://2kphfxp7mhnh" path="res://Content/Base/Items/Resources/Tools/IronPickaxe.tres" id="4_e5t0h"]
+[ext_resource type="Resource" uid="uid://cwqobpca3td5i" path="res://Content/Base/Items/Resources/Tools/StoneAxe.tres" id="6_nret3"]
 
 [resource]
 script = ExtResource("1_js1jv")
-AutoloadItems = Array[ExtResource("1_m38xx")]([ExtResource("2_bry6v"), ExtResource("3_xkgx8"), ExtResource("4_28mbi")])
+AutoloadItems = Array[ExtResource("1_m38xx")]([ExtResource("2_bry6v"), ExtResource("3_xkgx8"), ExtResource("4_e5t0h"), ExtResource("2_m38xx"), ExtResource("6_nret3"), ExtResource("4_28mbi")])
 metadata/_custom_type_script = "uid://rtx0kpibtp4k"
